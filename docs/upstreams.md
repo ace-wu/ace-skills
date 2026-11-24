@@ -18,6 +18,7 @@ Where ace skills departs from upstream, it follows one of these. All of them are
 - State lives in files (tickets, comments), not in context summaries; clear the context between rounds.
 - Subagents get pointers to the context they need, not retyped content.
 - Each phase of work gets its own worktree and lands on the main branch at its end.
+- Speak to the user in the user's language; repo artifacts follow the repo's convention.
 - Facts are the agent's job: never ask the user for what can be looked up.
 - When the user must decide, give the context first, then parallel options with costs and a recommendation.
 - Carry one real example through every option.
@@ -55,3 +56,7 @@ Every other skill keeps its upstream name.
 - Each round groups its questions by shared context and explains that context first.
 - Each question carries one real example through parallel options (a), (b), (c), each with its cost.
 - Each recommendation names its evidence or is marked an assumption.
+
+`to-tickets`, `triage` and `wayfinder` use the board on the local `.scratch/` tracker: after creating or editing tickets they run its `--check` and fix what it names, `triage` and `wayfinder` read tickets and the frontier from it, and with no board (or a stale one) they call `issue-board` first.
+
+`wait-what` and `improve-codebase-architecture` name no human language for what they say to the user: `wait-what` re-pitches in the user's language in short plain sentences instead of ASD-STE100 Simplified Technical English, and the architecture report and its closing question are in the user's language.
