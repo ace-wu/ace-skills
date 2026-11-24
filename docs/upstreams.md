@@ -48,3 +48,10 @@ Every other skill keeps its upstream name.
 ### Changed
 
 `implement` is not upstream's `implement`. Upstream builds one ticket in the current context; ace skills' `implement` works a ticketed spec one round per session and replaces both upstream `implement` and `implement-spec`. See [implement](implement.md).
+
+`grilling` keeps upstream's design tree and rounds, and gives the user each decision ready to make:
+
+- Before the first round it reads every doc the plan cites, then opens with a top-down design map (goal, shape, decision tree), settling each structure before the rules stated in it.
+- Each round groups its questions by shared context and explains that context first.
+- Each question carries one real example through parallel options (a), (b), (c), each with its cost.
+- Each recommendation names its evidence or is marked an assumption.
