@@ -33,7 +33,7 @@ Done when the user picks.
 
 ## 4. Brainstorm note
 
-Write the note in English to `.scratch/<topic-slug>/brainstorm.md`. In a directory without `.scratch/`, write it to `brainstorm-<topic-slug>.md`. Sections:
+Write the note in the language the repo's docs are written in (a repo artifact, not necessarily the user's language) to `.scratch/<topic-slug>/brainstorm.md`. In a directory without `.scratch/`, write it to `brainstorm-<topic-slug>.md`. Sections:
 
 - **Goal**
 - **Chosen direction(s)**: what each one is, and why it was picked
