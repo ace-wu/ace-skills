@@ -1,0 +1,50 @@
+# Upstreams
+
+Ace skills is written from other skill sets, called upstreams. This page is for users of an upstream: it lists where ace skills differs. Public history does not show the differences; this page is the account.
+
+## mattpocock/skills
+
+Written from [`mattpocock/skills`](https://github.com/mattpocock/skills), plugin `mattpocock-skills` 1.3.2 (commit `abeeaf95660ba9e8b7c753eb38f441ca707a8823`). Skills not listed below were copied at that commit unchanged, except that references to `/setup-matt-pocock-skills` now name `/setup-ace-skills` (in `code-review`, `to-spec`, `to-tickets`, `triage`, `wayfinder`, `ask-ace`). Later upstream changes are taken one skill at a time, not merged.
+
+### Install one of the two per agent
+
+Ace skills and `mattpocock-skills` define most of the same skill names. Installing both into one agent loads every skill twice and mixes two texts that pull in different directions. Uninstall `mattpocock-skills` from an agent before you install ace skills into it.
+
+### Principles ace skills follows
+
+Where ace skills departs from upstream, it follows one of these. All of them are still on trial.
+
+- Size a session to the smart zone, about 150k tokens, and end it before the context fills.
+- State lives in files (tickets, comments), not in context summaries; clear the context between rounds.
+- Subagents get pointers to the context they need, not retyped content.
+- Each phase of work gets its own worktree and lands on the main branch at its end.
+- Facts are the agent's job: never ask the user for what can be looked up.
+- When the user must decide, give the context first, then parallel options with costs and a recommendation.
+- Carry one real example through every option.
+- Work with one right answer is done by a generated script, not redone by the model each time.
+
+### Added
+
+| Skill | What it is |
+|---|---|
+| `brainstorm` | Think with you about a direction still in fog, then converge on one or two directions to grill. See [brainstorm](brainstorm.md). |
+| `issue-board` | Generate a script that lists tickets, blockers and what is ready now for the local `.scratch/` tracker. See [issue-board](issue-board.md). |
+
+### Renamed
+
+| Upstream | Ace skills |
+|---|---|
+| `ask-matt` | `ask-ace` |
+| `setup-matt-pocock-skills` | `setup-ace-skills` |
+
+Every other skill keeps its upstream name.
+
+### Removed
+
+| Upstream | Why |
+|---|---|
+| `implement-spec` | Replaced by `implement`, which works a whole spec round by round. |
+
+### Changed
+
+`implement` is not upstream's `implement`. Upstream builds one ticket in the current context; ace skills' `implement` works a ticketed spec one round per session and replaces both upstream `implement` and `implement-spec`. See [implement](implement.md).

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Implement"
+  short_description: "Build a ticketed spec one round per session"
+policy:
+  allow_implicit_invocation: false

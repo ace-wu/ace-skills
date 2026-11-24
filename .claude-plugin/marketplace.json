@@ -1,0 +1,23 @@
+{
+  "name": "ace-wu",
+  "owner": {
+    "name": "ace-wu",
+    "url": "https://github.com/ace-wu"
+  },
+  "description": "Agent plugins by ace-wu.",
+  "plugins": [
+    {
+      "name": "ace-skills",
+      "source": "./",
+      "description": "Ace Wu's agent skills: grilling, spec and ticket flows, a round-per-session implement flow, TDD, code review, domain modelling and more.",
+      "category": "engineering",
+      "keywords": [
+        "engineering",
+        "skills",
+        "tdd",
+        "code-review",
+        "grilling"
+      ]
+    }
+  ]
+}
