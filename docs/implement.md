@@ -14,9 +14,9 @@ Every run is the same command; the tickets hold all state.
 2. **Resume or start.** If a session branch `run-spec/<feature>` exists, a past round stopped before landing: finish it first.
 3. **First run only: the round plan.** It drafts every round as a table (tickets, inline or parallel, size, why the round ends there), asks you to confirm it, and records the confirmation in the spec's comments. Rounds are re-picked from the frontier each run, so later rounds may shift.
 4. **Pick the round** from the frontier (the open tickets whose blockers are all closed): the ticket that unblocks most others inline, independent tickets in parallel subagents. A ticket marked for a human stops the round before it.
-5. **Build.** Inline tickets are built with `/tdd`; parallel tickets go to implementer subagents, each in its own worktree. Work a ticket leaves to a later one becomes an unchecked criterion in that ticket, so it survives `/clear`.
+5. **Build.** Inline tickets are built with `/tdd`; parallel tickets go to implementer subagents, each in its own worktree. Each ticket's decisions and the work it leaves to a later one are recorded by `/wrapping-up` (deferrals as unchecked criteria in the ticket that carries them), so they survive `/clear`.
 6. **Review and land.** `/code-review` on the session branch, rebase onto main, full test suite, land by the repo's merge rule, remove the round's worktrees and branches.
-7. **Hand back** what changed for each closed ticket, anything waiting on you, and the next command: `/clear`, then `/implement <the same argument>`.
+7. **Hand back** by `/wrapping-up`: what changed for each closed ticket, anything waiting on you, and the next command: `/clear`, then `/implement <the same argument>`.
 
 ## Why rounds
 

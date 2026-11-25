@@ -95,6 +95,10 @@ If the maintainer says "move #42 to ready-for-agent", trust them and apply the r
 
 After triage creates or edits a ticket on the local tracker (a role change, a brief or notes, a close), run the board's `--check`; its command is under `## Board` in the tracker doc. Fix each ticket it names and run it again. When the tracker doc has no `## Board` section, or the script is stale or rejects tickets that follow the conventions, call the Skill tool with "issue-board" first, then run it.
 
+## End the session
+
+When the maintainer is done triaging, or before a context reset, call the Skill tool with `wrapping-up`. Each issue triaged is a change (its role before → after, the comment posted); what grilling raised but did not settle goes into that issue's brief or triage notes, so the next triage starts from it.
+
 ## Needs-info template
 
 ```markdown

@@ -30,6 +30,9 @@ Where ace skills departs from upstream, it follows one of these. All of them are
 |---|---|
 | `brainstorm` | Think with you about a direction still in fog, then converge on one or two directions to grill. See [brainstorm](brainstorm.md). |
 | `issue-board` | Generate a script that lists tickets, blockers and what is ready now for the local `.scratch/` tracker. See [issue-board](issue-board.md). |
+| `weighing-user-ideas` | Weigh the user's idea, hypothesis or pushback on its evidence before adopting it. |
+| `wrapping-up` | End a phase so the next session starts from files: hand back each change and decision, and write every deferral into the ticket that carries it. |
+| `writing-for-users` | Write what the user reads so it stands alone, and put each decision to them ready to make. `wait-what` and `wrapping-up` call it. |
 
 ### Renamed
 
@@ -59,4 +62,6 @@ Every other skill keeps its upstream name.
 
 `to-tickets`, `triage` and `wayfinder` use the board on the local `.scratch/` tracker: after creating or editing tickets they run its `--check` and fix what it names, `triage` and `wayfinder` read tickets and the frontier from it, and with no board (or a stale one) they call `issue-board` first.
 
-`wait-what` and `improve-codebase-architecture` name no human language for what they say to the user: `wait-what` re-pitches in the user's language in short plain sentences instead of ASD-STE100 Simplified Technical English, and the architecture report and its closing question are in the user's language.
+`ask-ace`'s `PHASE-BOUNDARIES.md` (the five-question tree for a phase's end) moved unchanged into `wrapping-up`, which `implement` and `triage` call at the end of their phase; `ask-ace` points to it. `triage` gains that end step. `implement`'s deferral rule and hand-back format moved into `wrapping-up` too.
+
+`wait-what` and `improve-codebase-architecture` name no human language for what they say to the user: `wait-what` re-pitches the last message by `writing-for-users` (in the user's language, in short plain sentences) instead of in ASD-STE100 Simplified Technical English, and the architecture report and its closing question are in the user's language.

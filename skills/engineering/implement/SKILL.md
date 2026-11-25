@@ -47,9 +47,9 @@ Say in one line what this round takes and why, then create the session branch fr
 
 **Inline ticket**: state its title, build it with the Skill tool `tdd`, run the checks the ticket and the repo require, close it the way the tracker says, and commit to the session branch.
 
-**Deferred work**: every change this round leaves to a later ticket ("43 can drop it", "17 reviews it") becomes an unchecked criterion in that ticket, or a new ticket, in the same commit, written the way the tracker's doc says. A promise written only in a `## Comments` entry or a reply is lost after `/clear`.
+**Record**: before the first ticket's commit, call the Skill tool with `wrapping-up`; each ticket's commit carries what its Record step writes for that ticket, deferrals into the tickets that carry them included.
 
-**Parallel tickets**: each implementer subagent runs in the background in its own worktree branched from the session branch, set up the same way. Brief it by **context pointers** (spec, ticket, repo docs, commits), not retyped content. It builds with `tdd`, closes its ticket, commits, and rebases onto the session branch tip before reporting. Land each finished branch on the session branch by the repo's merge rule as it reports.
+**Parallel tickets**: each implementer subagent runs in the background in its own worktree branched from the session branch, set up the same way. Brief it by **context pointers** (spec, ticket, repo docs, commits), not retyped content. It builds with `tdd`, closes its ticket, records it by `wrapping-up`'s Record step, commits, and rebases onto the session branch tip before reporting. Land each finished branch on the session branch by the repo's merge rule as it reports.
 
 **Phase boundary**: after each inline ticket, take the next frontier ticket inline only when both hold:
 
@@ -70,13 +70,13 @@ Done when main holds every commit of the round, each ticket it finished is close
 
 ## 7. Hand back
 
-Report in the user's language (as every progress line of the round), so the user can follow and decide every item without opening a file:
+Hand back by `wrapping-up`'s Hand back step. This round's own items:
 
-- **Each ticket closed**: what the user (or the end user) sees change, before → after, in the repo's own presentation forms (a table, a diagram) when it names them; the decisions the ticket made that the spec did not settle, each with why.
-- **Each item for the user** (a decision, a conflict, an unresolved review finding, something to listen to or check): a context block as the user's instructions define it, the facts and what is at stake first, then options with a recommendation; the ticket and criterion where it is written down (Deferred work, step 5).
+- **Changes** per ticket closed, in the repo's own presentation forms (a table, a diagram) when it names them; decisions are those each ticket made that the spec did not settle.
+- **Items for the user** include unresolved review findings.
 - **Anything left open** and why, and the new frontier.
 
-Length follows the content; terms keep the repo's glossary names. Then end with the next step:
+The next step is this skill's own, in place of `wrapping-up`'s Pick the next step:
 
 - Work remains: tell the user to run `/clear`, then `/implement <the same argument>`.
 - A ticket waits for the user: what they must do first, then the same two commands.
