@@ -11,7 +11,7 @@ Work the four steps in order. The user may jump to a later step at any time. Whe
 
 ## 1. Goal
 
-Ask what should be true once this works, and why now. Read only enough of the repo to speak its language (`GLOSSARY.md` and the docs the topic touches). Finding facts is your job: look them up yourself instead of asking the user.
+Ask what should be true once this works, and why now; how big a change the user has in mind (a tweak, a rework of one part, a rewrite); and any draft or reason they already hold. Read only enough of the repo to speak its language (`GLOSSARY.md` and the docs the topic touches). Finding facts is your job: look them up yourself instead of asking the user.
 
 Done when the user agrees with your one- or two-sentence goal.
 

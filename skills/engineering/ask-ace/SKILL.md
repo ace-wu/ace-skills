@@ -74,7 +74,7 @@ A **phase** is a chunk of work inside a session: the grilling, the implementatio
 - **Subagent**: send a tightly-scoped task to its own window and get a report back.
 - **`/compact`** compresses this context and seeds a fresh session with it. The **default**, at the bottom of the tree rather than the first reach.
 
-**`/wrapping-up`** holds the ordered tree: the five questions, the reasoning behind each branch, and why the primary-source cost makes **Continue** the one to rule out first. It also does the rest of a phase's end: every decision and deferral written into the ticket that carries it, then a hand-back naming the next command. Model-invoked: `/implement` and `/triage` call it at the end of their phase; reach for it yourself when a phase ends anywhere else. Make the decision **at** a boundary; mid-phase, continue or split the rest into subagents.
+**`/wrapping-up`** holds the ordered tree: the five questions, the reasoning behind each branch, and why the primary-source cost makes **Continue** the one to rule out first. It also does the rest of a phase's end: every decision and deferral written into the ticket that carries it, then a hand-back naming the next command. Model-invoked: `/grilling`, `/implement` and `/triage` call it at the end of their phase; reach for it yourself when a phase ends anywhere else. Make the decision **at** a boundary; mid-phase, continue or split the rest into subagents.
 
 ## Standalone
 

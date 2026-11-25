@@ -32,7 +32,7 @@ Where ace skills departs from upstream, it follows one of these. All of them are
 | `issue-board` | Generate a script that lists tickets, blockers and what is ready now for the local `.scratch/` tracker. See [issue-board](issue-board.md). |
 | `weighing-user-ideas` | Weigh the user's idea, hypothesis or pushback on its evidence before adopting it. |
 | `wrapping-up` | End a phase so the next session starts from files: hand back each change and decision, and write every deferral into the ticket that carries it. |
-| `writing-for-users` | Write what the user reads so it stands alone, and put each decision to them ready to make. `wait-what` and `wrapping-up` call it. |
+| `writing-for-users` | Write what the user reads so it stands alone, and put each decision to them ready to make. `grilling`, `wait-what` and `wrapping-up` call it. |
 
 ### Renamed
 
@@ -55,13 +55,14 @@ Every other skill keeps its upstream name.
 
 `grilling` keeps upstream's design tree and rounds, and gives the user each decision ready to make:
 
-- Before the first round it reads every doc the plan cites, then opens with a top-down design map (goal, shape, decision tree), settling each structure before the rules stated in it.
-- Each round groups its questions by shared context and explains that context first.
-- Each question carries one real example through parallel options (a), (b), (c), each with its cost.
-- Each recommendation names its evidence or is marked an assumption.
+- Before the first round it reads every doc the plan cites and learns the goal, the size of change wanted, the intent and any draft, asking for what the docs leave out before any detail. It then decomposes the whole into parts, marks who uses which, and opens with a top-down design map (goal, shape, decision tree), settling each structure before the rules stated in it.
+- Each round is written by `writing-for-users`: each question with its context directly above it, one real example carried through parallel options with their costs, and a recommendation that names its evidence or is marked an assumption. Rounds group questions by shared context and offer related topics the explained context can settle now.
+- It weighs the user's ideas and pushback by `weighing-user-ideas`, records each round's decisions once answered (in the ticket or spec, else a notes file), and ends with `wrapping-up`.
 
 `to-tickets`, `triage` and `wayfinder` use the board on the local `.scratch/` tracker: after creating or editing tickets they run its `--check` and fix what it names, `triage` and `wayfinder` read tickets and the frontier from it, and with no board (or a stale one) they call `issue-board` first.
 
-`ask-ace`'s `PHASE-BOUNDARIES.md` (the five-question tree for a phase's end) moved unchanged into `wrapping-up`, which `implement` and `triage` call at the end of their phase; `ask-ace` points to it. `triage` gains that end step. `implement`'s deferral rule and hand-back format moved into `wrapping-up` too.
+`ask-ace`'s `PHASE-BOUNDARIES.md` (the five-question tree for a phase's end) moved unchanged into `wrapping-up`, which `grilling`, `implement` and `triage` call at the end of their phase; `ask-ace` points to it. `triage` gains that end step. `implement`'s deferral rule and hand-back format moved into `wrapping-up` too.
 
 `wait-what` and `improve-codebase-architecture` name no human language for what they say to the user: `wait-what` re-pitches the last message by `writing-for-users` (in the user's language, in short plain sentences) instead of in ASD-STE100 Simplified Technical English, and the architecture report and its closing question are in the user's language.
+
+`improve-codebase-architecture` may propose overturning any ADR, naming it and why, where upstream treats ADRs as decisions not to re-litigate; its filter (only friction real enough to reopen the ADR) stays. A candidate the user rejects for a lasting reason goes into `.out-of-scope/` in `triage`'s format instead of an ADR, which `domain-modeling`'s three conditions alone gate; each scan reads that folder first. `triage`'s out-of-scope records gain a binding (`kept`, `chosen` or `delegated`) that decides whether a later run may suggest the concept again.

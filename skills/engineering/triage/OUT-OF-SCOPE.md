@@ -5,6 +5,8 @@ The `.out-of-scope/` directory in a repo stores persistent records of rejected f
 1. **Institutional memory**: why a feature was rejected, so the reasoning isn't lost when the issue is closed
 2. **Deduplication**: when a new issue comes in that matches a prior rejection, the skill can surface the previous decision instead of re-litigating it
 
+`improve-codebase-architecture` records its rejected candidates here too, in the same format.
+
 ## Directory structure
 
 ```
@@ -24,6 +26,8 @@ The file should be written in a relaxed, readable style, more like a short desig
 # Dark Mode
 
 This project does not support dark mode or user-facing theming.
+
+**Binding:** chosen
 
 ## Why this is out of scope
 
@@ -67,6 +71,22 @@ The reason should be substantive: not "we don't want this" but why. Good reasons
 
 The reason should be durable. Avoid referencing temporary circumstances ("we're too busy right now"); those aren't real rejections, they're deferrals.
 
+### Writing the binding
+
+The binding says how firmly the rejection holds and who may lift it. It is one of three:
+
+- `kept`: the maintainer's settled call.
+- `chosen`: the maintainer's call for now.
+- `delegated`: the maintainer left the call to the agent.
+
+What a later run does with a matching concept:
+
+- `kept` or `chosen`: the record holds. Bring the concept back only when something the reason rests on has changed, naming the record and what changed; the maintainer decides whether to reopen it.
+- `delegated`: the concept may be suggested again, saying it was rejected before.
+- A record with no binding line (written before bindings existed) counts as `chosen`.
+
+Take the binding from the maintainer's words. When they don't say, ask in one line, suggesting `chosen`.
+
 ## When to check `.out-of-scope/`
 
 During triage (Step 1: Gather context), read all files in `.out-of-scope/`. When evaluating a new issue:
@@ -92,7 +112,7 @@ The flow:
 1. Maintainer decides a feature request is out of scope
 2. Check if a matching `.out-of-scope/` file already exists
 3. If yes: append the new issue to the "Prior requests" list
-4. If no: create a new file with the concept name, decision, reason, and first prior request
+4. If no: create a new file with the concept name, decision, binding, reason, and first prior request
 5. Post a comment on the issue explaining the decision and mentioning the `.out-of-scope/` file
 6. Close the issue with the `wontfix` label
 
