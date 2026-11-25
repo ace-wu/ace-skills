@@ -2,6 +2,8 @@
 
 Agent skills for real engineering: grilling an idea, turning it into a spec and tickets, building the tickets round by round, test-driven development, code review and domain modelling. They are written from [`mattpocock/skills`](https://github.com/mattpocock/skills) (see [docs/upstreams.md](docs/upstreams.md)) and shipped as one plugin, `ace-skills`, in the marketplace `ace-wu`.
 
+This repo is human-led and AI-generated.
+
 ## Install
 
 Pick one skill set per agent: if you already use `mattpocock-skills`, uninstall it first, because both sets define skills with the same names (`/implement`, `/tdd`, ...) and installing both gives you every skill twice.
@@ -36,6 +38,8 @@ Guides exist only for the skills whose upstream guide does not apply:
 - [implement](docs/implement.md)
 - [brainstorm](docs/brainstorm.md)
 - [issue-board](docs/issue-board.md)
+
+Posts these skills make to an issue tracker carry no AI disclaimer; if your readers should know, add one line to your tracker doc.
 
 ## What ace skills aims for
 
