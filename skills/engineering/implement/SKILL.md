@@ -5,7 +5,7 @@ disable-model-invocation: true
 argument-hint: "The spec: its feature folder, spec path or tracker reference"
 ---
 
-Build a spec that `/to-tickets` has split into tickets, one **round** per session. A round is the work this session takes from the **frontier** (the open tickets whose blockers are all closed), sized to the **smart zone**: the first ~150k tokens of a context window, where the model still reasons sharply. Between rounds the user runs `/clear`, so each round starts from the tickets, not from a summary of the last one. Every run is the same command; the tickets hold all state.
+Build a spec that `/to-tickets` has split into tickets, one **round** per session. A round is the work this session takes from the **frontier** (the open tickets whose blockers are all closed), sized to the **smart zone**: the first part of a context window, where the model still reasons sharply. Its limit is the value the repo's docs state (a line in `AGENTS.md`, e.g. `Smart zone: 200k`), else 150k tokens: a heuristic, not a measurement. Between rounds the user runs `/clear`, so each round starts from the tickets, not from a summary of the last one. Every run is the same command; the tickets hold all state.
 
 A ticket is sized to fit one fresh context window, so one ticket per round is the baseline. A round grows past one ticket only at a **phase boundary** (step 5), or wide by running independent tickets in parallel subagents.
 
@@ -29,7 +29,7 @@ Look for a **session branch** `run-spec/<feature>` and its worktree (`git worktr
 
 ## 3. First run: the round plan
 
-Draft every round up to the spec's end from the task graph, as a table: round, tickets, mode (inline / parallel), size (S ≈ 30k tokens, M ≈ 60k, L ≈ 100k; judged from the acceptance criteria and the modules each ticket touches), and why the round ends where it does. Mark the **stops**: a ticket for a human, a ticket whose criteria name a full or slow test run, the spec's final integrate or release ticket.
+Draft every round up to the spec's end from the task graph, as a table: round, tickets, mode (inline / parallel), size (S ≈ 30k tokens, M ≈ 60k, L ≈ 100k; judged from the acceptance criteria and the modules each ticket touches; for planning only, step 5's phase boundary measures instead), and why the round ends where it does. Mark the **stops**: a ticket for a human, a ticket whose criteria name a full or slow test run, the spec's final integrate or release ticket.
 
 Show the table, ask the user to confirm or change it, then append a dated line to the spec's `## Comments`: the plan was confirmed, and rounds are re-picked from the frontier each run. The table is not stored: the frontier is recomputed every run, so later rounds may shift.
 
@@ -49,14 +49,16 @@ Say in one line what this round takes and why, then create the session branch fr
 
 **Record**: before the first ticket's commit, call the Skill tool with `wrapping-up`; each ticket's commit carries what its Record step writes for that ticket, deferrals into the tickets that carry them included.
 
-**Parallel tickets**: each implementer subagent runs in the background in its own worktree branched from the session branch, set up the same way. Brief it by **context pointers** (spec, ticket, repo docs, commits), not retyped content. It builds with `tdd`, closes its ticket, records it by `wrapping-up`'s Record step, commits, and rebases onto the session branch tip before reporting. Land each finished branch on the session branch by the repo's merge rule as it reports.
+**Parallel tickets**: each implementer subagent runs in the background in its own worktree branched from the session branch, set up the same way. Brief it by **context pointers** (spec, ticket, repo docs, commits), not retyped content. It builds with `tdd`, closes its ticket, records it by `wrapping-up`'s Record step, commits, and rebases onto the session branch tip before reporting. It always finishes its ticket, whatever the size its context reaches. Land each finished branch on the session branch by the repo's merge rule as it reports.
 
 **Phase boundary**: after each inline ticket, take the next frontier ticket inline only when both hold:
 
 - it touches the modules this round just read or changed, so this context is a primary source for it;
-- this round's tickets so far plus the next one, by the sizes above, stay inside the smart zone.
+- the context used so far plus 55k for the next ticket and 20k for review and landing stays inside the smart zone's limit.
 
-Otherwise the round is done. A ticket that cannot finish this round: write its progress under its `## Comments`, commit to the session branch, skip step 6's landing, and end with step 7; the next run resumes it.
+Measure the context used with `python3 <this skill's directory>/scripts/context-used.py`; it prints the tokens in use, or `unknown`. On `unknown` or a failed call, estimate the context used instead (35k for the start, 60k for setup, and 55k per inline ticket this round has built) and apply the same sum. Run the script and use its one line; don't read or debug it. The figures are medians of past rounds rounded to 5k (2026-11); recheck them when the model changes.
+
+Otherwise the round is done. An inline ticket that cannot finish this round: write its progress under its `## Comments`, commit to the session branch, skip step 6's landing, and end with step 7; the next run resumes it.
 
 ## 6. Review and land
 

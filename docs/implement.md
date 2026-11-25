@@ -20,7 +20,7 @@ Every run is the same command; the tickets hold all state.
 
 ## Why rounds
 
-A round is sized to the smart zone, about 150k tokens, where the model still reasons sharply. Ending the session between rounds, with state in the tickets, avoids continuing from a compaction summary.
+A round is sized to the smart zone, where the model still reasons sharply: the limit a repo states in its `AGENTS.md` (e.g. `Smart zone: 200k`), else 150k tokens, a heuristic rather than a measurement. At each phase boundary `/implement` measures the context it has used from the session transcript (Claude Code only; elsewhere it estimates) and takes another ticket only if that ticket and the review still fit. Ending the session between rounds, with state in the tickets, avoids continuing from a compaction summary.
 
 ## Argument
 

@@ -14,7 +14,7 @@ Ace skills and `mattpocock-skills` define most of the same skill names. Installi
 
 Where ace skills departs from upstream, it follows one of these. All of them are still on trial.
 
-- Size a session to the smart zone, about 150k tokens, and end it before the context fills.
+- Size a session to the smart zone (the limit a repo states, else 150k tokens, a heuristic), measure the context used where the agent can, and end the session before the context fills.
 - State lives in files (tickets, comments), not in context summaries; clear the context between rounds.
 - Subagents get pointers to the context they need, not retyped content.
 - Each phase of work gets its own worktree and lands on the main branch at its end.
