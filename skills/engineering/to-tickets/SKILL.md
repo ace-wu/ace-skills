@@ -106,4 +106,4 @@ In either form, avoid specific file paths or code snippets: they go stale fast. 
 
 ### 6. Check the board (local tracker)
 
-On the local tracker, run the board's `--check` once the ticket files are written; its command is under `## Board` in the tracker doc. Fix each ticket it names and run it again. When the tracker doc has no `## Board` section, or the script is stale or rejects tickets that follow the conventions, call the Skill tool with "issue-board" first, then run it.
+On the local tracker, once the ticket files are written, run the board's `--check`, which names each malformed ticket and exits non-zero; its command is under `## Board` in the tracker doc. Fix each ticket it names and run it again. When the tracker doc has no `## Board` section, do the board's work by reading the ticket files; suggest the `issue-board` skill to the user once a single question takes reading more than about 10 open tickets. When the board disagrees with the ticket files, call the Skill tool with "issue-board" to refit it, then run it again.

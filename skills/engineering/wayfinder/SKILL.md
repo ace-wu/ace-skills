@@ -24,7 +24,7 @@ The map is an **index**, not a store. It lists the decisions made and points at 
 
 **Where the map, its child tickets, blocking, and frontier queries physically live is tracker-specific.** The issue tracker should have been provided to you. If not, tell the user to run `/setup-ace-skills`. Consult the tracker doc's "Wayfinding operations" section for how _this_ repo expresses them. If no tracker has been provided, default to the local-markdown tracker.
 
-On the local tracker, the **board** is a generated script whose command is under `## Board` in the tracker doc. It lists the frontier: read it there instead of scanning the ticket files. After creating or editing tickets, run its `--check`: fix each ticket it names and run it again. When the tracker doc has no `## Board` section, or the script is stale or rejects tickets that follow the conventions, call the Skill tool with "issue-board" first, then run it.
+On the local tracker, the **board** is a script written for the repo, whose command is under `## Board` in the tracker doc. It lists the frontier: read it there instead of scanning the ticket files. After creating or editing tickets, run the board's `--check`, which names each malformed ticket and exits non-zero. Fix each ticket it names and run it again. When the tracker doc has no `## Board` section, do the board's work by reading the ticket files; suggest the `issue-board` skill to the user once a single question takes reading more than about 10 open tickets. When the board disagrees with the ticket files, call the Skill tool with "issue-board" to refit it, then run it again.
 
 ### The map body
 

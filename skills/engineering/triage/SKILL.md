@@ -63,7 +63,7 @@ Query the issue tracker and present three buckets, oldest first:
 
 When PRs are in scope, include external PRs in these buckets and tag each line `[PR]` or `[issue]`. Discovery surfaces only *external* PRs (the tracker config defines who counts as external), so a collaborator's in-flight PR is not triage work. This filter is discovery-only; an explicitly named PR is always triaged regardless of author.
 
-On the local tracker, run the board (the command under `## Board` in the tracker doc) for every ticket and its role instead of reading each file.
+On the local tracker, run the board (the command under `## Board` in the tracker doc) for every ticket and its role instead of reading each file; with no `## Board` section, read the files.
 
 Show counts and a one-line summary per item. Let the maintainer pick.
 
@@ -93,7 +93,7 @@ If the maintainer says "move #42 to ready-for-agent", trust them and apply the r
 
 ## Check the board (local tracker)
 
-After triage creates or edits a ticket on the local tracker (a role change, a brief or notes, a close), run the board's `--check`; its command is under `## Board` in the tracker doc. Fix each ticket it names and run it again. When the tracker doc has no `## Board` section, or the script is stale or rejects tickets that follow the conventions, call the Skill tool with "issue-board" first, then run it.
+After triage creates or edits a ticket on the local tracker (a role change, a brief or notes, a close), run the board's `--check`, which names each malformed ticket and exits non-zero; its command is under `## Board` in the tracker doc. Fix each ticket it names and run it again. When the tracker doc has no `## Board` section, do the board's work by reading the ticket files; suggest the `issue-board` skill to the user once a single question takes reading more than about 10 open tickets. When the board disagrees with the ticket files, call the Skill tool with "issue-board" to refit it, then run it again.
 
 ## End the session
 

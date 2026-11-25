@@ -1,22 +1,23 @@
 # issue-board
 
-Generates one stdlib-only script into your project that prints the local `.scratch/` tracker's board: each feature's open tickets, what waits on what, and what is ready now. After generation the board runs with no model in the loop.
+Writes one stdlib-only script into your project that prints the local `.scratch/` tracker's board: each feature's open tickets, what waits on what, and what is ready now. The script is fitted to your repo's own conventions (custom statuses included); once written, the board runs with no model in the loop.
 
 ## When to use it
 
-- The project uses the local tracker (`docs/agents/issue-tracker.md` points at `.scratch/`) and has no board script.
-- The script's stamp is older than the skill or the installed ace-skills, or the script rejects tickets that follow the conventions.
+- The project uses the local tracker (`docs/agents/issue-tracker.md` points at `.scratch/`) and you want a board.
+- Answering one question means reading more than about 10 open tickets; `triage`, `to-tickets` and `wayfinder` suggest it then. Without a board they read the ticket files themselves.
+- The board disagrees with the ticket files, e.g. after the repo's conventions changed.
 
 ## What you get
 
-- `python3 scripts/issues.py` (or the project's own runner) lists open tickets, blockers and the ready-now list; `--all` also lists fully closed folders.
-- `--check` prints nothing unless a ticket is malformed, so it can sit in a pre-commit hook.
-- A `## Board` section in `docs/agents/issue-tracker.md` documenting the command.
+- `python3 scripts/issues.py` (or the project's own runner and language) lists open tickets, blockers and the ready-now list.
+- `--check` prints each malformed ticket and exits non-zero, so it can sit in a pre-commit hook.
+- A `## Board` section in `docs/agents/issue-tracker.md` naming the command and what its output means.
 
 ## How it works
 
-The skill confirms the tracker, finds an existing script by its stamp line, checks that the tracker conventions it assumes still hold against ace skills' `setup-ace-skills` and `to-tickets`, and generates the script from `reference/issues.py` (a port to another language must pass `selftest.sh` byte for byte against `fixtures/`). It then runs the board and `--check` on the project and reports malformed tickets without changing them. The script is a generated artifact: regenerate it, never patch it.
+The skill reads the tracker doc, the triage labels and every ticket file, and works out the board by hand: the open tickets, what each waits on, what is ready now, and which tickets are malformed. It then writes the script for those conventions (`reference/issues.py` is a starting point for the defaults, not a spec), runs it, and compares its output with its own read; on a mismatch it fixes the script and compares again. An existing script that agrees with the read is left as it is. Malformed tickets are reported, not changed.
 
 ## Tickets it understands
 
-Tickets are `.scratch/<folder>/issues/<NN>-<slug>.md` with a `Status:` line and a `Blocked by:` line, plain or bold. A folder with a `map.md` is a wayfinder effort; other folders use the triage labels plus `done`.
+Whatever the repo's tracker doc and tickets use. Where the repo states nothing: tickets are `.scratch/<folder>/issues/<NN>-<slug>.md` with a `Status:` line and a `Blocked by:` line, plain or bold; a folder with a `map.md` is a wayfinder effort; other folders use the triage labels plus `done`.

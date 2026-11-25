@@ -29,7 +29,7 @@ Where ace skills departs from upstream, it follows one of these. All of them are
 | Skill | What it is |
 |---|---|
 | `brainstorm` | Think with you about a direction still in fog, then converge on one or two directions to grill. See [brainstorm](brainstorm.md). |
-| `issue-board` | Generate a script that lists tickets, blockers and what is ready now for the local `.scratch/` tracker. See [issue-board](issue-board.md). |
+| `issue-board` | Write a script fitted to the repo that lists tickets, blockers and what is ready now for the local `.scratch/` tracker. See [issue-board](issue-board.md). |
 | `weighing-user-ideas` | Weigh the user's idea, hypothesis or pushback on its evidence before adopting it. |
 | `wrapping-up` | End a phase so the next session starts from files: hand back each change and decision, and write every deferral into the ticket that carries it. |
 | `writing-for-users` | Write what the user reads so it stands alone, and put each decision to them ready to make. `grilling`, `wait-what` and `wrapping-up` call it. |
@@ -59,7 +59,7 @@ Every other skill keeps its upstream name.
 - Each round is written by `writing-for-users`: each question with its context directly above it, one real example carried through parallel options with their costs, and a recommendation that names its evidence or is marked an assumption. Rounds group questions by shared context and offer related topics the explained context can settle now.
 - It weighs the user's ideas and pushback by `weighing-user-ideas`, records each round's decisions once answered (in the ticket or spec, else a notes file), and ends with `wrapping-up`.
 
-`to-tickets`, `triage` and `wayfinder` use the board on the local `.scratch/` tracker: after creating or editing tickets they run its `--check` and fix what it names, `triage` and `wayfinder` read tickets and the frontier from it, and with no board (or a stale one) they call `issue-board` first.
+`to-tickets`, `triage` and `wayfinder` use the board on the local `.scratch/` tracker: after creating or editing tickets they run its `--check` and fix what it names, `triage` and `wayfinder` read tickets and the frontier from it. With no board they read the ticket files themselves and suggest `issue-board` once a single question takes more than about 10 open tickets; a board that disagrees with the ticket files they refit by `issue-board`.
 
 `ask-ace`'s `PHASE-BOUNDARIES.md` (the five-question tree for a phase's end) moved unchanged into `wrapping-up`, which `grilling`, `implement` and `triage` call at the end of their phase; `ask-ace` points to it. `triage` gains that end step. `implement`'s deferral rule and hand-back format moved into `wrapping-up` too.
 
