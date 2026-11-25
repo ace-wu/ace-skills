@@ -62,7 +62,7 @@ Otherwise the round is done. An inline ticket that cannot finish this round: wri
 
 ## 6. Review and land
 
-1. Call the Skill tool with `code-review` on the session branch against its base. Fix what it raises, commit.
+1. Call the Skill tool with `code-review` on the session branch against its base. Fix what it raises, the refactors it finds included (this is the step `tdd` sends them to), commit.
 2. Rebase the session branch onto main's current tip; run the full test suite there.
 3. Land it on main by the repo's merge rule (default: fast-forward only). A rebase conflict or a red suite: stop and report it to the user; leave the branch as it is.
 4. Remove every worktree and branch this round created.
