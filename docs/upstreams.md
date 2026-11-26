@@ -29,7 +29,9 @@ Where ace skills departs from upstream, it follows one of these. All of them are
 | Skill | What it is |
 |---|---|
 | `brainstorm` | Think with you about a direction still in fog, then converge on one or two directions to grill. See [brainstorm](brainstorm.md). |
+| `frame-the-problem` | Trial. Start framing a problem: runs `problem-framing`. |
 | `issue-board` | Write a script fitted to the repo that lists tickets, blockers and what is ready now for the local `.scratch/` tracker. See [issue-board](issue-board.md). |
+| `problem-framing` | Trial. Frame a problem with you before any solution: its words, premises and clues for and against, kept in a framing note. |
 | `weighing-user-ideas` | Weigh the user's idea, hypothesis or pushback on its evidence before adopting it. |
 | `wrapping-up` | End a phase so the next session starts from files: hand back each change and decision, and write every deferral into the ticket that carries it. |
 | `writing-for-users` | Write what the user reads so it stands alone, and put each decision to them ready to make. `grilling`, `wait-what` and `wrapping-up` call it. |

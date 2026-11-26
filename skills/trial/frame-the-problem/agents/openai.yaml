@@ -1,0 +1,5 @@
+interface:
+  display_name: "Frame the Problem"
+  short_description: "Frame a problem before any solution"
+policy:
+  allow_implicit_invocation: false
