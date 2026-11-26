@@ -15,13 +15,14 @@ Tests verify behavior through public interfaces, not implementation details. Cod
 
 See [tests.md](tests.md) for examples and [mocking.md](mocking.md) for mocking guidelines.
 
-## Seams: where tests go
+## Test interfaces: where tests go
 
-A **seam** is the public boundary you test at: the interface where you observe behavior without reaching inside. Tests live at seams, never against internals.
+A **test interface** is the public interface a test drives and observes behavior through, without reaching inside. Tests live at test interfaces, never against internals. Not to be confused with a **seam** (`codebase-design`): a place where one adapter can be swapped for another.
 
-**Test only at pre-agreed seams.** Before writing any test, write down the seams under test and confirm them with the user. No test is written at an unconfirmed seam. You can't test everything, so agreeing the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
+**Test only at pre-agreed test interfaces.** No test is written at an unconfirmed test interface. You can't test everything, so agreeing the test interfaces up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
 
-Ask: "What's the public interface, and which seams should we test?" Give each proposed seam a one-line note on what it catches and what it misses.
+- **Run on its own** (`/tdd`): before writing any test, write down the test interfaces under test and confirm them with the user. Ask: "What's the public interface, and which test interfaces should we test?" Give each proposed one a one-line note on what it catches and what it misses.
+- **Run under `implement`**, inline or in a background subagent: don't ask. Use the test interfaces the ticket names, as confirmed in its spec's Testing Decisions. A behavior outside them is tested through a confirmed test interface when one can observe it; what that cannot reach is recorded in the ticket as a deferral for `code-review`. A ticket whose Test interfaces says "None" gets no test. When no confirmed test interface can observe the behavior, or neither the ticket nor its spec lists any test interfaces, stop that ticket: write its progress under its `## Comments`, mark it for a human the way the tracker says, and report it; the round's other tickets go on.
 
 When the shape of that interface is itself in question (how deep the module is, where the seam belongs, what the interface should expose), call the Skill tool with "codebase-design" for the vocabulary. It is the shared source of the module, interface, depth, seam, adapter, leverage and locality terms, and it is a reference to consult, not a session to run.
 
@@ -34,5 +35,5 @@ When the shape of that interface is itself in question (how deep the module is, 
 ## Rules of the loop
 
 - **Red before green.** Write the failing test first, then only enough code to pass it. Don't anticipate future tests or add speculative features.
-- **One slice at a time.** One seam, one test, one minimal implementation per cycle.
+- **One slice at a time.** One test interface, one test, one minimal implementation per cycle.
 - **Refactoring is not part of the loop.** It stays out of the red → green cycle and is split between two roles: the `code-review` skill finds what to refactor; whoever called the review applies it. Under `implement`, that is its "Review and land" step; when `/tdd` runs on its own, it is the agent or user who ran `/code-review`, before the work is called done.

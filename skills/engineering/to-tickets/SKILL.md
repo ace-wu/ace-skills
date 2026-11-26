@@ -46,6 +46,7 @@ Present the proposed breakdown as a numbered list. For each ticket, show:
 - **Title**: short descriptive name
 - **Blocked by**: which other tickets (if any) must complete first
 - **What it delivers**: the end-to-end behaviour this ticket makes work
+- **Test interfaces**: which of the spec's test interfaces it tests at
 
 Ask the user:
 
@@ -74,6 +75,8 @@ Do NOT close or modify any parent issue.
 
 **Blocked by:** the numbers/titles of the tickets that gate this one, or "None (can start immediately)".
 
+**Test interfaces:** which of the spec's test interfaces this ticket tests at, or "None" when it needs no test.
+
 **Status:** ready-for-agent
 
 - [ ] Acceptance criterion 1
@@ -90,6 +93,10 @@ A reference to the parent issue on the tracker (if the source was an existing is
 ## What to build
 
 The end-to-end behaviour this ticket makes work, from the user's perspective, not layer-by-layer implementation.
+
+## Test interfaces
+
+Which of the spec's test interfaces this ticket tests at, or "None" when it needs no test.
 
 ## Acceptance criteria
 
