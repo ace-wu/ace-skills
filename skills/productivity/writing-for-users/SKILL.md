@@ -34,7 +34,7 @@ Pick the form:
 
 - **Context directly above its question**: the facts found, what is at stake, what the answer decides. Each question carries the context it needs, next to it; a group heading holds only what every question under it shares. Every term, label, id or skill name is explained in the question that first uses it.
 - **Walk-through**: one real record from the project (a row, a file, a ticket) carried through every option, so the user sees what each option does to it.
-- **Parallel options**: the same shape and granularity, each with its cost. The list always ends with an option the user fills in (a form tool that adds its own free-text choice already provides it).
+- **Parallel options**: the same shape and granularity, each with its cost. In a form tool, the choices end with one the user fills in (a form tool that adds its own free-text choice already provides it). A question in plain text lists no such option: the user can always reply in their own words.
 - **Recommendation** with why and its evidence: a doc, the project's data, or a named rule; with no evidence, marked as an assumption. Word the question so "yes" accepts it.
 - **The question stands out**: numbered, on its own line, under its context. It has one reading; when the user's words allow two, ask which, as its own question.
 - **A change to existing text** (a rule, a skill, a record) quotes the current text and shows the diff, so the user sees what is added and what disappears.
@@ -54,7 +54,6 @@ Format a round like so:
 
 - (a) <option>: <cost>
 - (b) <option>: <cost>
-- (c) Other: your own answer
 
 ➡️ <recommended option and why>. <its evidence: a doc, the data or a rule; or that it is an assumption>
 
