@@ -6,7 +6,9 @@ disable-model-invocation: true
 
 This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
 
+<!-- shared: tracker-fallback -->
 The issue tracker and triage label vocabulary should have been provided to you. If not, tell the user to run `/setup-ace-skills`.
+<!-- /shared -->
 
 ## Process
 
@@ -52,9 +54,9 @@ A list of implementation decisions that were made. This can include:
 - API contracts
 - Specific interactions
 
-Do NOT include specific file paths or code snippets. They may end up being outdated very quickly.
-
-Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it within the relevant decision and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
+<!-- shared: file-paths-and-snippets -->
+Avoid specific file paths or code snippets: they go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it where that decision is stated and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
+<!-- /shared -->
 
 ## Testing Decisions
 

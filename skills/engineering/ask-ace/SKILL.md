@@ -35,7 +35,13 @@ The route most work travels. You have an idea and want it built.
 
 Keep steps 1–3 in **one unbroken context window** (don't compact or clear until after `/to-tickets`) so the grilling, spec, and tickets all build on the same thinking. Each `/implement` run then starts fresh, working from the tickets. Run `/retro` in the session it's looking back on, before you clear; after clearing, point it at that session's log instead.
 
-The limit on this is the **[smart zone](https://www.aihero.dev/ai-coding-dictionary/smart-zone)**: the first part of the window, within which the model still reasons sharply. Its limit is the value the repo's docs state (a line in `AGENTS.md`, e.g. `Smart zone: 200k`), else 150k tokens: a heuristic, not a measurement. If a session approaches it before `/to-tickets`, don't push on degraded; `/compact` at the nearest phase boundary and carry on (see Phase boundaries).
+The limit on this is the **[smart zone](https://www.aihero.dev/ai-coding-dictionary/smart-zone)**: the first part of the window, within which the model still reasons sharply.
+
+<!-- shared: smart-zone-limit -->
+The smart zone's limit is the value the repo's docs state (a line in `AGENTS.md`, e.g. `Smart zone: 200k`), else 150k tokens: a heuristic, not a measurement.
+<!-- /shared -->
+
+If a session approaches it before `/to-tickets`, don't push on degraded; `/compact` at the nearest phase boundary and carry on (see Phase boundaries).
 
 ## On-ramps
 

@@ -5,11 +5,21 @@ disable-model-invocation: true
 argument-hint: "The spec: its feature folder, spec path or tracker reference"
 ---
 
-Build a spec that `/to-tickets` has split into tickets, one **round** per session. A round is the work this session takes from the **frontier** (the open tickets whose blockers are all closed), sized to the **smart zone**: the first part of a context window, where the model still reasons sharply. Its limit is the value the repo's docs state (a line in `AGENTS.md`, e.g. `Smart zone: 200k`), else 150k tokens: a heuristic, not a measurement. Between rounds the user runs `/clear`, so each round starts from the tickets, not from a summary of the last one. Every run is the same command; the tickets hold all state.
+Build a spec that `/to-tickets` has split into tickets, one **round** per session. A round is the work this session takes from the **frontier** (the open tickets whose blockers are all closed), sized to the **smart zone**: the first part of a context window, where the model still reasons sharply.
+
+<!-- shared: smart-zone-limit -->
+The smart zone's limit is the value the repo's docs state (a line in `AGENTS.md`, e.g. `Smart zone: 200k`), else 150k tokens: a heuristic, not a measurement.
+<!-- /shared -->
+
+Between rounds the user runs `/clear`, so each round starts from the tickets, not from a summary of the last one. Every run is the same command; the tickets hold all state.
 
 A ticket is sized to fit one fresh context window, so one ticket per round is the baseline. A round grows past one ticket only at a **phase boundary** (step 5), or wide by running independent tickets in parallel subagents.
 
 Repo conventions win over this skill: how the tracker lists the frontier and closes a ticket, how a worktree is set up, which tests and checks gate a ticket, how branches merge. Find them before acting (step 1).
+
+<!-- shared: tracker-fallback -->
+The issue tracker and triage label vocabulary should have been provided to you. If not, tell the user to run `/setup-ace-skills`.
+<!-- /shared -->
 
 ## 1. Read
 

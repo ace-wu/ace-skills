@@ -87,7 +87,11 @@ If the maintainer says "move #42 to ready-for-agent", trust them and apply the r
 
 ## Check the board (local tracker)
 
-After triage creates or edits a ticket on the local tracker (a role change, a brief or notes, a close), run the board's `--check`, which names each malformed ticket and exits non-zero; its command is under `## Board` in the tracker doc. Fix each ticket it names and run it again. When the tracker doc has no `## Board` section, do the board's work by reading the ticket files; suggest the `issue-board` skill to the user once a single question takes reading more than about 10 open tickets. When the board disagrees with the ticket files, call the Skill tool with "issue-board" to refit it, then run it again.
+After triage creates or edits a ticket on the local tracker (a role change, a brief or notes, a close), check the board.
+
+<!-- shared: board-check -->
+Run the board's `--check`, which names each malformed ticket and exits non-zero; its command is under `## Board` in the tracker doc. Fix each ticket it names and run it again. When the tracker doc has no `## Board` section, do the board's work by reading the ticket files; suggest the `issue-board` skill to the user once a single question takes reading more than about 10 open tickets. When the board disagrees with the ticket files, call the Skill tool with "issue-board" to refit it, then run it again.
+<!-- /shared -->
 
 ## End the session
 

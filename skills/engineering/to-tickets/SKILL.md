@@ -8,7 +8,9 @@ disable-model-invocation: true
 
 Break a plan, spec, or conversation into a set of **tickets**: tracer-bullet vertical slices, each declaring the tickets that **block** it.
 
+<!-- shared: tracker-fallback -->
 The issue tracker and triage label vocabulary should have been provided to you. If not, tell the user to run `/setup-ace-skills`.
+<!-- /shared -->
 
 ## Process
 
@@ -109,8 +111,16 @@ Which of the spec's test interfaces this ticket tests at, or "None" when it need
 
 </issue-template>
 
-In either form, avoid specific file paths or code snippets: they go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
+In either form:
+
+<!-- shared: file-paths-and-snippets -->
+Avoid specific file paths or code snippets: they go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it where that decision is stated and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
+<!-- /shared -->
 
 ### 6. Check the board (local tracker)
 
-On the local tracker, once the ticket files are written, run the board's `--check`, which names each malformed ticket and exits non-zero; its command is under `## Board` in the tracker doc. Fix each ticket it names and run it again. When the tracker doc has no `## Board` section, do the board's work by reading the ticket files; suggest the `issue-board` skill to the user once a single question takes reading more than about 10 open tickets. When the board disagrees with the ticket files, call the Skill tool with "issue-board" to refit it, then run it again.
+On the local tracker, once the ticket files are written, check the board.
+
+<!-- shared: board-check -->
+Run the board's `--check`, which names each malformed ticket and exits non-zero; its command is under `## Board` in the tracker doc. Fix each ticket it names and run it again. When the tracker doc has no `## Board` section, do the board's work by reading the ticket files; suggest the `issue-board` skill to the user once a single question takes reading more than about 10 open tickets. When the board disagrees with the ticket files, call the Skill tool with "issue-board" to refit it, then run it again.
+<!-- /shared -->
