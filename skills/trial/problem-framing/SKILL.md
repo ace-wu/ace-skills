@@ -60,6 +60,6 @@ Two files per topic, under `.scratch/<topic-slug>/` (in a directory without `.sc
 
 Framing ends on the user's word: "let's decide", or a request for options or a plan. Then:
 
-1. Name the next step and point it at the note (`framing.md`): `/brainstorm` when the solution is still open; `/grill-with-docs` or `/grill-me` (both run `grilling`) when a plan already exists.
+1. Name the next step and point it at the note (`framing.md`): `/brainstorm` when the solution is still open; `/grill-with-docs` (or `/grilling` with no working directory) when a plan already exists.
 2. State the fate of both files with a recommendation: the note merged into the next skill's note beside it (`brainstorm.md`, `grilling.md`), kept, or deleted; the log kept as the source behind it (a merged note keeps its pointers into the log), or deleted with it.
 3. Call the Skill tool with "wrapping-up".
