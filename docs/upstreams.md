@@ -69,4 +69,6 @@ Every other skill keeps its upstream name.
 
 `improve-codebase-architecture` may propose overturning any ADR, naming it and why, where upstream treats ADRs as decisions not to re-litigate; its filter (only friction real enough to reopen the ADR) stays. A candidate the user rejects for a lasting reason goes into `.out-of-scope/` in `triage`'s format instead of an ADR, which `domain-modeling`'s three conditions alone gate; each scan reads that folder first. `triage`'s out-of-scope records gain a binding (`kept`, `chosen` or `delegated`) that decides whether a later run may suggest the concept again.
 
+`domain-modeling` (in `SKILL.md` and `ADR-FORMAT.md`) says what "hard to reverse" measures: the effort a reversal takes (code, data, migration), not how firmly the decision is held. `prototype` names its throwaway branch `prototype/<name>`, as `ask-ace` does. `setup-ace-skills` puts each section's recommendation after its options, in the order `writing-for-users` sets. `teach` runs only in a teaching workspace, so its glossary never mixes with a project's.
+
 `triage` no longer starts each comment or issue it posts with upstream's AI disclaimer. The repo discloses once, in the README, that it is AI-generated; a skill user whose tracker readers should know adds one line to their tracker doc.
