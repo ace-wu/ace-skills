@@ -31,4 +31,5 @@ Write the hand-back by `writing-for-users` (call the Skill tool with it):
 - **Each item for the user** (a decision, a conflict, something to check), ready to decide, with the ticket and criterion where it is written.
 - **Each deferral**, with the ticket and criterion that carry it.
 - **Scratch files** the phase created: keep or delete, with a recommendation.
+- **The wrap-up check**, the last block before the next step, so the user sees the wrap-up ran without asking: one line per condition of Record's done check (changes committed, open items, deferrals, decisions), each marked ✅ or ❌ with its evidence (the commit hashes and a clean `git status`; the items asked and their answers; the ticket and criterion of each deferral; the record holding each decision). An empty one says none; a ❌ names what is missing.
 - **The next step** from Pick the next step, as the command to run.
