@@ -14,9 +14,10 @@ Gather what the phase produced: its commits, its decisions, the work it leaves f
 - **Each decision**: what was decided, who proposed it and who chose it, and the options rejected with their reasons.
 - **Each open item**: work the phase leaves undone or a question it leaves unsettled. Settle it now where you can: a small one inside the phase's scope, do it and commit it with the phase; one the user can decide on the spot, put to them together with every other such item in one batch of questions before the hand-back, each answered do (then do it now), drop, or defer. A dropped item leaves at most one line in the commit message. What the user defers is a deferral.
 - **Each deferral**: work the user leaves for later ("ticket 12 can drop it", "show these before release"), and each context the user explained that is not settled yet. It becomes an unchecked acceptance criterion of an open ticket that carries it, or a new ticket only when no open ticket fits, written the way the tracker's doc says, with the user's explained context beside it, so the next session starts from it without asking again. Criteria are what the next session works from; comments and replies it reads only as history.
+- **Each record the phase touched**: the files it created or edited (tickets, notes, docs, ADRs, glossary entries, scratch files) are refreshed by [REFRESH-RULES.md](REFRESH-RULES.md): read it, run its reference search on them, judge each file, and apply the moves, merges, trims, link rewrites and open-ticket rewrites with the phase's commit. Deletions wait: they go into the hand-back's refresh list, and each is made and committed once the user confirms it. This is the light pass, with no second agent checking the evidence; `/refresh-records` is the deep one.
 - **Each change**: committed by the repo's commit rules, together with the deferrals it creates; a change left uncommitted is named in the hand-back with why.
 
-Done when every open item is done, dropped or deferred, every deferral is a criterion or a ticket, every decision is in a record the next session reads, and every uncommitted change is accounted for.
+Done when every open item is done, dropped or deferred, every deferral is a criterion or a ticket, every decision is in a record the next session reads, every record the phase touched is judged, and every uncommitted change is accounted for.
 
 ## 2. Pick the next step
 
@@ -30,6 +31,6 @@ Write the hand-back by `writing-for-users` (call the Skill tool with it):
 - **Each decision** the phase made that its brief did not settle, with why.
 - **Each item for the user** (a decision, a conflict, something to check), ready to decide, with the ticket and criterion where it is written.
 - **Each deferral**, with the ticket and criterion that carry it.
-- **Scratch files** the phase created: keep or delete, with a recommendation.
-- **The wrap-up check**, the last block before the next step, so the user sees the wrap-up ran without asking: one line per condition of Record's done check (changes committed, open items, deferrals, decisions), each marked ✅ or ❌ with its evidence (the commit hashes and a clean `git status`; the items asked and their answers; the ticket and criterion of each deferral; the record holding each decision). An empty one says none; a ❌ names what is missing.
+- **The refresh list** of the records the phase touched, in REFRESH-RULES.md's list format, for the user to confirm before any deletion; scratch files the phase created are on it, each with keep or delete recommended.
+- **The wrap-up check**, the last block before the next step, so the user sees the wrap-up ran without asking: one line per condition of Record's done check (changes committed, open items, deferrals, decisions, records refreshed), each marked ✅ or ❌ with its evidence (the commit hashes and a clean `git status`; the items asked and their answers; the ticket and criterion of each deferral; the record holding each decision). An empty one says none; a ❌ names what is missing.
 - **The next step** from Pick the next step, as the command to run.

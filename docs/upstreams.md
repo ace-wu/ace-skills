@@ -32,6 +32,7 @@ Where ace skills departs from upstream, it follows one of these. All of them are
 | `frame-the-problem` | Trial. Start framing a problem: runs `problem-framing`. |
 | `issue-board` | Write a script fitted to the repo that lists tickets, blockers and what is ready now for the local `.scratch/` tracker. See [issue-board](issue-board.md). |
 | `problem-framing` | Trial. Frame a problem with you before any solution: its words, premises and clues for and against, kept in a framing note. |
+| `refresh-records` | Bring a repo's records (tickets, docs, ADRs, the glossary) to their current state, folder by folder: each file judged by its information with cited evidence, a second agent checking each deletion, nothing deleted before you confirm. `wrapping-up` runs the same rules on the files a phase touched. |
 | `weighing-user-ideas` | Weigh the user's idea, hypothesis or pushback on its evidence before adopting it. |
 | `wrapping-up` | End a phase so the next session starts from files: hand back each change and decision, and write every deferral into the ticket that carries it. |
 | `writing-for-users` | Write what the user reads so it stands alone, and put each decision to them ready to make. `grilling`, `wait-what` and `wrapping-up` call it. |

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Refresh Records"
+  short_description: "Bring records to their current state, deleting only what you confirm"
+policy:
+  allow_implicit_invocation: false
