@@ -50,6 +50,11 @@ Present the proposed breakdown as a numbered list. For each ticket, show:
 - **What it delivers**: the end-to-end behaviour this ticket makes work
 - **Test interfaces**: which of the spec's test interfaces it tests at
 
+Below the list, preview how `/implement` will work through it, in two lines read off the blocking edges, with no sizes or session counts:
+
+- **Stops**: the tickets that need the user: one for a human, one whose criteria name a full or slow test run (to watch or schedule), the final integrate or release ticket.
+- **Parallel**: the groups that can be built side by side: each chain (tickets that touch the same modules or block one another, built in order) and each ticket related to no other.
+
 Ask the user:
 
 - Does the granularity feel right? (too coarse / too fine)

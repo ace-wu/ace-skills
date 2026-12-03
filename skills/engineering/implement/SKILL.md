@@ -1,6 +1,6 @@
 ---
 name: implement
-description: "Work a ticketed spec one round per session: pick the round from the frontier, build it inline or with parallel subagents, land it on main, then hand back /clear and the next command."
+description: "Work a ticketed spec one round per session: pick the round from the frontier, build related tickets as a chain and send unrelated ones to subagents, land it on main, then hand back /clear and the next command."
 disable-model-invocation: true
 argument-hint: "The spec: its feature folder, spec path or tracker reference"
 ---
@@ -13,7 +13,7 @@ The smart zone's limit is the value the repo's docs state (a line in `AGENTS.md`
 
 Between rounds the user runs `/clear`, so each round starts from the tickets, not from a summary of the last one. Every run is the same command; the tickets hold all state.
 
-A ticket is sized to fit one fresh context window, so one ticket per round is the baseline. A round grows past one ticket only at a **phase boundary** (step 5), or wide by running independent tickets in parallel subagents.
+A ticket is sized to fit one fresh context window, so one ticket per round is the baseline. A round grows past one ticket only at a **phase boundary** (step 4), or wide by giving the frontier's other chains and unrelated tickets to subagents running at once (step 3).
 
 Repo conventions win over this skill: how the tracker lists the frontier and closes a ticket, how a worktree is set up, which tests and checks gate a ticket, how branches merge. Find them before acting (step 1).
 
@@ -33,44 +33,45 @@ Done when you can name the frontier, the command or rule that produced it, and t
 
 Look for a **session branch** `run-spec/<feature>` and its worktree (`git worktree list`).
 
-- Found: a past round stopped before landing. Read the `## Comments` of its tickets for progress, finish that work first, then go on with step 4.
-- Not found, and no comment in the spec says a round plan was confirmed: this is the first run; do step 3.
-- Otherwise go to step 4.
+- Found: a past round stopped before landing. Read the `## Comments` of its tickets for progress, finish that work first, then go on with step 3.
+- Not found: this run starts a new round; go to step 3.
 
-## 3. First run: the round plan
+## 3. Pick this round and set up
 
-Draft every round up to the spec's end from the task graph, as a table: round, tickets, mode (inline / parallel), size (S ≈ 30k tokens, M ≈ 60k, L ≈ 100k; judged from the acceptance criteria and the modules each ticket touches; for planning only, step 5's phase boundary measures instead), and why the round ends where it does. Mark the **stops**: a ticket for a human, a ticket whose criteria name a full or slow test run, the spec's final integrate or release ticket.
+A ticket marked for a human stops the round before it: tell the user what they must do and end with step 6.
 
-Show the table, ask the user to confirm or change it, then append a dated line to the spec's `## Comments`: the plan was confirmed, and rounds are re-picked from the frontier each run. The table is not stored: the frontier is recomputed every run, so later rounds may shift.
+Group the other frontier tickets by how they relate:
 
-## 4. Pick this round and set up
+- **Chained**: tickets that touch the same modules, or that block one another (a ticket the frontier gains when another closes belongs to that one's chain). One context builds them one after another, so what one read or built is a primary source for the next. Order a chain prefactor first, then by how many tickets each unblocks.
+- **Unrelated**: a ticket related to no other.
 
-From the current frontier:
+A ticket that tickets of two chains both block joins those chains into one.
 
-- A ticket marked for a human: stop the round before it. Tell the user what they must do and end with step 7.
-- Inline: the first ticket, preferring the one that unblocks the most others (a prefactor first).
-- Parallel: other frontier tickets independent of it (no shared blocker chain, little file overlap) go to implementer subagents, so the round widens without filling this window.
+Then share them out:
 
-Say in one line what this round takes and why, then create the session branch from main's tip and its worktree, placed and set up as the repo's docs say (no docs: a sibling directory of the main checkout and plain `git worktree add`). Run every command of the round there.
+- **Chained inline**: this session builds the chain, or else the unrelated ticket, holding the ticket that unblocks the most others.
+- **Chained subagent**: every other chain goes whole to one implementer subagent, which builds it in order (step 4).
+- **Dispatched**: each other unrelated ticket goes to its own implementer subagent, all running at once beside the inline work.
 
-## 5. Build
+Say in one line what this round takes, in which mode, and why, then create the session branch from main's tip and its worktree, placed and set up as the repo's docs say (no docs: a sibling directory of the main checkout and plain `git worktree add`). Run every command of the round there.
 
-**Inline ticket**: state its title, build it with the Skill tool `tdd`, run the checks the ticket and the repo require, close it the way the tracker says, and commit to the session branch.
+## 4. Build
+
+**Inline ticket** (chained inline): state its title, build it with the Skill tool `tdd`, run the checks the ticket and the repo require, close it the way the tracker says, and commit to the session branch.
 
 **Record**: before the first ticket's commit, call the Skill tool with `wrapping-up`; each ticket's commit carries what its Record step writes for that ticket, deferrals into the tickets that carry them included.
 
-**Parallel tickets**: each implementer subagent runs in the background in its own worktree branched from the session branch, set up the same way. Brief it by **context pointers** (spec, ticket, repo docs, commits), not retyped content. It builds with `tdd`, closes its ticket, records it by `wrapping-up`'s Record step, commits, and rebases onto the session branch tip before reporting. It always finishes its ticket, whatever the size its context reaches. Land each finished branch on the session branch by the repo's merge rule as it reports.
+**Subagent tickets** (chained subagent or dispatched): each implementer subagent runs in the background in its own worktree branched from the session branch, set up the same way. Brief it by **context pointers** (spec, its tickets in chain order, repo docs, commits, and this file's path for the phase boundary below), not retyped content, and end the brief with a line `Context marker: <a random string unique to this subagent>`. It builds each ticket with `tdd`, closes it, records it by `wrapping-up`'s Record step, commits, and rebases onto the session branch tip before reporting. It always finishes the ticket in hand, whatever the size its context reaches. Between tickets it applies the phase boundary below, measuring with `--marker <its marker>`. It reports which tickets it closed; the rest stay on the frontier. Land each finished branch on the session branch by the repo's merge rule as it reports.
 
-**Phase boundary**: after each inline ticket, take the next frontier ticket inline only when both hold:
+**Mode line**: whoever builds a ticket writes one line under its `## Comments` naming its mode: chained inline, chained subagent, or dispatched.
 
-- it touches the modules this round just read or changed, so this context is a primary source for it;
-- the context used so far plus 55k for the next ticket and 20k for review and landing stays inside the smart zone's limit.
+**Phase boundary**: after each ticket of a chain, stop before a next ticket marked for a human, or after a failing test; otherwise take the chain's next ticket (blockers all closed) only when the context used so far plus 55k for the next ticket and 20k for review and landing stays inside the smart zone's limit.
 
-Measure the context used with `python3 <this skill's directory>/scripts/context-used.py`; it prints the tokens in use, or `unknown`. On `unknown` or a failed call, estimate the context used instead (35k for the start, 60k for setup, and 55k per inline ticket this round has built) and apply the same sum. Run the script and use its one line; don't read or debug it. The figures are medians of past rounds rounded to 5k (2026-11); recheck them when the model changes.
+Measure the context used with `python3 <this skill's directory>/scripts/context-used.py` (a subagent adds `--marker <its marker>`); it prints the tokens in use, or `unknown`. On `unknown` or a failed call, estimate the context used instead and apply the same sum: in this session 35k for the start, 60k for setup, and 55k per inline ticket this round has built; a subagent stops after one ticket. Run the script and use its one line; don't read or debug it. The figures are medians of past rounds rounded to 5k (2026-11); recheck them when the model changes.
 
-Otherwise the round is done. An inline ticket that cannot finish this round: write its progress under its `## Comments`, commit to the session branch, skip step 6's landing, and end with step 7; the next run resumes it.
+Otherwise the chain stops here and the round is done. An inline ticket that cannot finish this round: write its progress under its `## Comments`, commit to the session branch, skip step 5's landing, and end with step 6; the next run resumes it.
 
-## 6. Review and land
+## 5. Review and land
 
 1. Call the Skill tool with `code-review` on the session branch against its base. Fix what it raises, the refactors it finds included (this is the step `tdd` sends them to), commit.
 2. Rebase the session branch onto main's current tip; run the full test suite there.
@@ -80,7 +81,7 @@ Otherwise the round is done. An inline ticket that cannot finish this round: wri
 
 Done when main holds every commit of the round, each ticket it finished is closed, no worktree or branch of the round is left, and the after-landing steps have run.
 
-## 7. Hand back
+## 6. Hand back
 
 Hand back by `wrapping-up`'s Hand back step. This round's own items:
 
