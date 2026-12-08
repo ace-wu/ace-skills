@@ -31,7 +31,7 @@ Codex reads the same `.claude-plugin/` manifests as Claude Code. To install from
 - `skills/engineering/`: `ask-ace`, `code-review`, `codebase-design`, `diagnosing-bugs`, `domain-modeling`, `grill-with-docs`, `implement`, `improve-codebase-architecture`, `issue-board`, `pr`, `prototype`, `research`, `retro`, `setup-ace-skills`, `tdd`, `to-spec`, `to-tickets`, `triage`, `wayfinder`, `wizard`
 - `skills/productivity/`: `brainstorm`, `grilling`, `handoff`, `refresh-records`, `teach`, `to-questionnaire`, `wait-what`, `weighing-user-ideas`, `wrapping-up`, `writing-for-agents`, `writing-for-users`
 
-Run `/ask-ace` to find the skill that fits what you are doing, and `/setup-ace-skills` once per repo to configure the issue tracker, triage labels and doc layout the engineering skills assume.
+Run `/ask-ace` to find the skill that fits what you are doing, and `/setup-ace-skills` once per repo to configure the issue tracker, triage labels and doc layout the engineering skills assume; rerun it after updating the skills to bring those docs up to date.
 
 Guides exist only for the skills whose upstream guide does not apply:
 

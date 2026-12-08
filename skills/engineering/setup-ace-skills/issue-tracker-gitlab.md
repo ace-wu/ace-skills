@@ -33,6 +33,8 @@ A **topic** gathers issues from many features (e.g. every issue touching stories
 - **Topic issue**: one open issue labelled `topic:<topic>` and titled `Topic: <topic>`, holding the topic's scope (what counts, what does not, decisions spanning features). It never lists member issues. Name the topic by the `GLOSSARY.md` term when the glossary has one.
 - **Membership**: the member issue carries the `topic:<topic>` label (`glab issue update <n> --label topic:<topic>`); several topics, several labels.
 - **Query**: `glab issue list --label topic:<topic>`.
+- **List topics**: `glab label list` and keep the `topic:` labels.
+- **Creating a topic**: only when the user asks. Writing or triaging tickets, when one subject spreads over two or more features, propose a topic to the user; never create one unasked. To create it: write the topic issue, list the open tickets that may belong for the user to confirm, then label each confirmed issue.
 
 ## When a skill says "publish to the issue tracker"
 

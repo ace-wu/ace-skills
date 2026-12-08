@@ -49,7 +49,7 @@ Present the proposed breakdown as a numbered list. For each ticket, show:
 - **Blocked by**: which other tickets (if any) must complete first
 - **What it delivers**: the end-to-end behaviour this ticket makes work
 - **Test interfaces**: which of the spec's test interfaces it tests at
-- **Topics**: which of the repo's topics it belongs to, when the tracker doc defines topics (its `Topics` section)
+- **Topics**: which of the repo's topics it belongs to, when the repo has at least one (listed as the tracker doc's `Topics` section says); a subject the tickets share with other features may call for a new topic, proposed as that section says
 
 Below the list, preview how `/implement` will work through it, in two lines read off the blocking edges, with no sizes or session counts:
 

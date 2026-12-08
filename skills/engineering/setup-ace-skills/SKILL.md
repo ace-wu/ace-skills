@@ -1,6 +1,6 @@
 ---
 name: setup-ace-skills
-description: "Configure this repo for the engineering skills: set up its issue tracker, triage label vocabulary, and domain doc layout. Run once before first use of the other engineering skills."
+description: "Configure this repo for the engineering skills: set up its issue tracker, triage label vocabulary, and domain doc layout. Run before first use of the other engineering skills, and again to update the docs after the skills change."
 disable-model-invocation: true
 ---
 
@@ -24,7 +24,7 @@ Look at the current repo to understand its starting state. Read whatever exists;
 - `AGENTS.md` and `CLAUDE.md` at the repo root: does either exist? Is there already an `## Agent skills` section in either?
 - `GLOSSARY.md` and `GLOSSARY-MAP.md` at the repo root, and the legacy `CONTEXT.md` / `CONTEXT-MAP.md`. If a legacy file exists, offer to `git mv` it to its `GLOSSARY` name and rewrite those names in `docs/agents/domain.md`.
 - `docs/adr/` and any `src/*/docs/adr/` directories
-- `docs/agents/`: does this skill's prior output already exist?
+- `docs/agents/`: does this skill's prior output already exist? If it does, take the [update path](#update-path) instead of step 2 unless the user wants to switch issue trackers or restart from scratch.
 - `.scratch/`: a sign that a local-markdown issue tracker convention is already in use
 - Is the `triage` skill installed? (a `triage` skill folder alongside this one, or `triage` in your available skills.) This decides whether Section B runs at all.
 - [Bounded contexts](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense. Almost every repo has just one.
@@ -119,4 +119,17 @@ For "other" issue trackers, write `docs/agents/issue-tracker.md` from scratch us
 
 ### 5. Done
 
-Tell the user the setup is complete. Mention they can edit `docs/agents/*.md` directly later; re-running this skill is only necessary if they want to switch issue trackers or restart from scratch.
+Tell the user the setup is complete. Mention they can edit `docs/agents/*.md` directly later, and rerun this skill after the skills update to bring the docs up to the current templates.
+
+## Update path
+
+Prior output exists: bring each `docs/agents/*.md` and the `## Agent skills` block up to the current templates, keeping what the repo chose and added.
+
+1. **Compare.** For each doc, read it beside the template it came from (step 4's list; the tracker kind decides which issue-tracker template) and list every difference.
+2. **Sort each difference** into one of three:
+   - **Template text**: the template added, changed or removed it since the copy was made. Propose the template's version.
+   - **Setup answer**: what a section of step 2 recorded (the tracker, the PR flag, the label strings, the domain layout). Keep it.
+   - **Repo's own**: a rule or section the repo added (e.g. a `## Board` section, a project convention). Keep it, beside the template text it relates to.
+
+   A difference you cannot place (a line only the repo has may be its own rule or a rule the template dropped) goes to the user as a question.
+3. **Confirm and write.** Show the user, per doc, the template text to take, the questions, and what stays; write once they confirm. Done when every difference of every doc is taken, kept, or answered.

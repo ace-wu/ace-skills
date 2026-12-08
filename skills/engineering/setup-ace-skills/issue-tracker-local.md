@@ -19,6 +19,8 @@ A **topic** gathers tickets from many feature folders (e.g. every ticket touchin
 - **Own tickets**: work spanning features lives in `.scratch/<topic>/issues/NN-<slug>.md` and belongs to the topic without a `**Topic:**` line.
 - **One kind per folder**: a folder holds `spec.md` or `topic.md`, never both.
 - **Query**: the board's `--topic <topic>` (see `## Board`); without a board, the folder's own tickets plus every ticket whose `**Topic:**` line names it.
+- **List topics**: the folders holding a `topic.md` (`ls .scratch/*/topic.md`).
+- **Creating a topic**: only when the user asks. Writing or triaging tickets, when one subject spreads over two or more features, propose a topic to the user; never create one unasked. To create it: write `.scratch/<topic>/topic.md`, list the open tickets that may belong for the user to confirm, then add the `**Topic:**` line to each confirmed ticket and run the board's `--check`.
 
 ## When a skill says "publish to the issue tracker"
 
