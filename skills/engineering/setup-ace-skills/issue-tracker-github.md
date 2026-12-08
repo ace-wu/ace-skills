@@ -30,6 +30,14 @@ When set to `yes`, PRs run through the same labels and states as issues, using t
 
 GitHub shares one number space across issues and PRs, so a bare `#42` may be either: resolve with `gh pr view 42` and fall back to `gh issue view 42`.
 
+## Topics
+
+A **topic** gathers issues from many features (e.g. every issue touching stories). It has no end, unlike a feature.
+
+- **Topic issue**: one open issue labelled `topic:<topic>` and titled `Topic: <topic>`, holding the topic's scope (what counts, what does not, decisions spanning features). It never lists member issues. Name the topic by the `GLOSSARY.md` term when the glossary has one.
+- **Membership**: the member issue carries the `topic:<topic>` label (`gh issue edit <n> --add-label topic:<topic>`); several topics, several labels.
+- **Query**: `gh issue list --label topic:<topic> --state open`.
+
 ## When a skill says "publish to the issue tracker"
 
 Create a GitHub issue.

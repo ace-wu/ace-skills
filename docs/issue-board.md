@@ -12,6 +12,7 @@ Writes one stdlib-only script into your project that prints the local `.scratch/
 
 - `python3 scripts/issues.py` (or the project's own runner and language) lists open tickets, blockers and the ready-now list.
 - `--check` prints each malformed ticket and exits non-zero, so it can sit in a pre-commit hook.
+- `--topic <topic>`, when the repo has topic folders, prints one topic's scope and its open tickets across every feature folder.
 - A `## Board` section in `docs/agents/issue-tracker.md` naming the command and what its output means.
 
 ## How it works
@@ -20,4 +21,4 @@ The skill reads the tracker doc, the triage labels and every ticket file, and wo
 
 ## Tickets it understands
 
-Whatever the repo's tracker doc and tickets use. Where the repo states nothing: tickets are `.scratch/<folder>/issues/<NN>-<slug>.md` with a `Status:` line and a `Blocked by:` line, plain or bold; a folder with a `map.md` is a wayfinder effort; other folders use the triage labels plus `done`.
+Whatever the repo's tracker doc and tickets use. Where the repo states nothing: tickets are `.scratch/<folder>/issues/<NN>-<slug>.md` with a `Status:` line and a `Blocked by:` line, plain or bold; a folder with a `map.md` is a wayfinder effort; a folder with a `topic.md` is a topic folder, and a ticket elsewhere joins it with a `Topic:` line; other folders use the triage labels plus `done`.

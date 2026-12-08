@@ -10,6 +10,16 @@ Issues and specs for this repo live as markdown files in `.scratch/`.
 - Triage state is recorded as a `Status:` line near the top of each issue file (see `triage-labels.md` for the role strings)
 - Comments and conversation history append to the bottom of the file under a `## Comments` heading
 
+## Topics
+
+A **topic** gathers tickets from many feature folders (e.g. every ticket touching stories). It has no end, unlike a feature.
+
+- **Topic folder**: `.scratch/<topic>/topic.md` holds the topic's scope (what counts, what does not, decisions spanning features). It never lists member tickets. Name the folder by the `GLOSSARY.md` term when the glossary has one.
+- **Membership**: a ticket declares its topics with a `**Topic:** <topic>, <topic>` line near the top, each value a topic folder's name. The ticket carries it, so a new ticket joins by its own line and no list goes stale.
+- **Own tickets**: work spanning features lives in `.scratch/<topic>/issues/NN-<slug>.md` and belongs to the topic without a `**Topic:**` line.
+- **One kind per folder**: a folder holds `spec.md` or `topic.md`, never both.
+- **Query**: the board's `--topic <topic>` (see `## Board`); without a board, the folder's own tickets plus every ticket whose `**Topic:**` line names it.
+
 ## When a skill says "publish to the issue tracker"
 
 Create a new file under `.scratch/<feature-slug>/` (creating the directory if needed).

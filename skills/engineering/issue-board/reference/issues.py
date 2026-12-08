@@ -4,10 +4,13 @@
 #   issues          print the board; fully closed folders fold into one count line
 #   issues --all    also list each fully closed folder (last)
 #   issues --check  print each malformed ticket and exit 1; print nothing and exit 0 when none is (pre-commit)
+#   issues --topic <topic>  print the topic's scope from topic.md, then its open tickets grouped by folder
 # Conventions (docs/agents/issue-tracker.md): tickets are .scratch/<folder>/issues/<NN>-<slug>.md with a
 # "Status:" line and a "Blocked by:" line (bold or plain), blockers named by number or title.
 # A folder with a map.md is a wayfinder effort: no Status means open, then claimed, then resolved.
 # Other folders use the triage labels from docs/agents/triage-labels.md plus "done".
+# A folder with a topic.md is a topic folder (never beside a spec.md): its own tickets belong to the topic,
+# and a ticket elsewhere joins with a "Topic: <topic>, <topic>" line naming topic folders.
 import re
 import sys
 from pathlib import Path
@@ -59,8 +62,9 @@ def load_group(folder, labels, errors):
             errors.append(f'{where}: no "Blocked by: NN, NN | None" line')
         refs = [] if not blocked or re.match(r"none\b", blocked, re.I) else [r.strip() for r in re.split(r"[,;]", blocked) if r.strip()]
         heading = re.search(r"^# (.*)$", text, re.M)
+        topics = [t.strip() for t in (field(text, "Topic") or "").split(",") if t.strip()]
         issues.append({"num": int(f.name.split("-")[0]), "where": where, "status": status, "refs": refs,
-                       "title": heading[1].strip() if heading else f.name})
+                       "topics": topics, "title": heading[1].strip() if heading else f.name})
     # Two tickets with one number: a worktree took the next number from a stale base (renumber the newer one).
     seen = set()
     for it in issues:
@@ -91,6 +95,16 @@ def main():
     errors = []
     folders = sorted(p for p in (root / ".scratch").iterdir() if (p / "issues").is_dir())
     groups = [load_group(p, labels, errors) for p in folders]
+    topic_dirs = {p.name: p for p in (root / ".scratch").iterdir() if (p / "topic.md").is_file()}
+    for name, p in topic_dirs.items():
+        if (p / "spec.md").is_file():
+            errors.append(f".scratch/{name}: holds both spec.md and topic.md; a folder is a feature or a topic")
+    for g in groups:
+        for it in g["issues"]:
+            errors += [f'{it["where"]}: topic "{t}" has no .scratch/{t}/topic.md' for t in it["topics"] if t not in topic_dirs]
+    topic = sys.argv[sys.argv.index("--topic") + 1] if "--topic" in sys.argv[:-1] else None
+    if topic is not None and topic not in topic_dirs:
+        errors.append(f'--topic {topic}: no .scratch/{topic}/topic.md (topics: {", ".join(sorted(topic_dirs)) or "none"})')
     if errors:
         print(f"issues: {len(errors)} problem(s)\n  " + "\n  ".join(errors), file=sys.stderr)
         return 1
@@ -100,6 +114,21 @@ def main():
     closed = {labels["wontfix"], "done", "resolved"}
     ready_labels = {labels["ready-for-agent"], labels["ready-for-human"]}
     is_open = lambda it: it["status"] not in closed
+    if topic is not None:
+        print((topic_dirs[topic] / "topic.md").read_text(encoding="utf-8").rstrip() + "\n")
+        # The topic folder's own tickets first, then each other folder's members.
+        groups.sort(key=lambda g: g["name"] != topic)
+        found = False
+        for g in groups:
+            members = [it for it in g["issues"] if is_open(it) and (g["name"] == topic or topic in it["topics"])]
+            if members:
+                found = True
+                print(f'{g["name"]}:')
+                for it in members:
+                    print(f'  {it["status"] or "open":<15} {it["title"]}  ({it["where"]})')
+        if not found:
+            print(f"No open tickets in topic {topic}")
+        return 0
     # Folders with open tickets first, fully closed ones last; alphabetical within each group.
     groups.sort(key=lambda g: not any(is_open(it) for it in g["issues"]))
     ready, folded = [], 0

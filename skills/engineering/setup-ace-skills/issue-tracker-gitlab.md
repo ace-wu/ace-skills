@@ -26,6 +26,14 @@ When set to `yes`, MRs run through the same labels and states as issues, using t
 
 Unlike GitHub, GitLab numbers issues and MRs separately, so `#42` is unambiguous once you know which surface the maintainer means.
 
+## Topics
+
+A **topic** gathers issues from many features (e.g. every issue touching stories). It has no end, unlike a feature.
+
+- **Topic issue**: one open issue labelled `topic:<topic>` and titled `Topic: <topic>`, holding the topic's scope (what counts, what does not, decisions spanning features). It never lists member issues. Name the topic by the `GLOSSARY.md` term when the glossary has one.
+- **Membership**: the member issue carries the `topic:<topic>` label (`glab issue update <n> --label topic:<topic>`); several topics, several labels.
+- **Query**: `glab issue list --label topic:<topic>`.
+
 ## When a skill says "publish to the issue tracker"
 
 Create a GitLab issue.
