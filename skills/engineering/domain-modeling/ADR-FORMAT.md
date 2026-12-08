@@ -18,13 +18,12 @@ That's it. An ADR can be a single paragraph. The value is in recording *that* a 
 
 Only include these when they add genuine value. Most ADRs won't need them.
 
-- **Status** frontmatter (`proposed | accepted`): useful while a decision is still being weighed
 - **Considered Options**: only when the rejected alternatives are worth remembering
 - **Consequences**: only when non-obvious downstream effects need to be called out
 
 ## When a decision changes
 
-Edit the ADR in place: it states the decision as it stands now. The old decision goes into its **Considered Options** (required from then on), with why it was dropped, so it is not proposed again. Earlier versions live in git history. A decision dropped with nothing replacing it: delete its ADR and rewrite the links to it.
+Edit the ADR in place: it states the decision as it stands now. The old decision goes into its **Considered Options** (required from then on), with why it was dropped, so it is not proposed again. Earlier versions live in git history. A decision dropped with nothing replacing it: delete its ADR and rewrite the links to it. An ADR that fails the bar below (see **When to offer an ADR**) is deleted too: list each such ADR with the condition it fails, and delete only those the user confirms.
 
 ## Numbering
 
