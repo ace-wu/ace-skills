@@ -29,7 +29,7 @@ Write the hand-back by `writing-for-users` (call the Skill tool with it):
 
 - **Each change**: what the user (or the product's user) sees, before → after.
 - **Each decision** the phase made that its brief did not settle, with why.
-- **Each item for the user** (a decision, a conflict, something to check), ready to decide, with the ticket and criterion where it is written.
+- **Each item for the user** (a decision, a conflict, something to check), ready to decide, with the ticket and criterion where it is written. Each is restated whole by `writing-for-users` (what it asks, its context, its options, the recommendation), an item an earlier message already asked included.
 - **Each deferral**, with the ticket and criterion that carry it.
 - **The refresh list** of the records the phase touched, in REFRESH-RULES.md's list format, for the user to confirm before any deletion; scratch files the phase created are on it, each with keep or delete recommended.
 - **The wrap-up check**, the last block before the next step, so the user sees the wrap-up ran without asking: one line per condition of Record's done check (changes committed, open items, deferrals, decisions, records refreshed), each marked ✅ or ❌ with its evidence (the commit hashes and a clean `git status`; the items asked and their answers; the ticket and criterion of each deferral; the record holding each decision). An empty one says none; a ❌ names what is missing.

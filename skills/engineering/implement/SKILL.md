@@ -38,7 +38,7 @@ Look for a **session branch** `run-spec/<feature>` and its worktree (`git worktr
 
 ## 3. Pick this round and set up
 
-A ticket marked for a human stops the round before it: tell the user what they must do and end with step 6.
+A ticket marked for a human stops the round before it: end with step 6, whose hand-back gives that ticket's brief (below).
 
 Group the other frontier tickets by how they relate:
 
@@ -53,7 +53,15 @@ Then share them out:
 - **Chained subagent**: every other chain goes whole to one implementer subagent, which builds it in order (step 4).
 - **Dispatched**: each other unrelated ticket goes to its own implementer subagent, all running at once beside the inline work.
 
-Say in one line what this round takes, in which mode, and why, then create the session branch from main's tip and its worktree, placed and set up as the repo's docs say (no docs: a sibling directory of the main checkout and plain `git worktree add`). Run every command of the round there.
+A **ticket brief** shows a ticket by its content, since the user does not read the ticket files and its number alone tells them nothing:
+
+- its goal in plain words: what the user, or the product's user, will see change;
+- its acceptance criteria;
+- what blocks it and what it blocks, each named by its goal beside its number;
+- what is decided (by the spec or the user) and what is not;
+- what this round asks the user, in `writing-for-users`' full form.
+
+Tell the user what this round takes, in which mode, and why: one line per ticket giving its goal in plain words beside its number. When the round must ask the user something before building (a question a ticket leaves open), show that ticket's brief instead, ending with the question. Then create the session branch from main's tip and its worktree, placed and set up as the repo's docs say (no docs: a sibling directory of the main checkout and plain `git worktree add`). Run every command of the round there.
 
 ## 4. Build
 
@@ -86,11 +94,11 @@ Done when main holds every commit of the round, each ticket it finished is close
 Hand back by `wrapping-up`'s Hand back step. This round's own items:
 
 - **Changes** per ticket closed, in the repo's own presentation forms (a table, a diagram) when it names them; decisions are those each ticket made that the spec did not settle.
-- **Items for the user** include unresolved review findings.
+- **Items for the user** include unresolved review findings. Each item tied to a ticket, a ticket left waiting for the user included, carries that ticket's brief (step 3).
 - **Anything left open** and why, and the new frontier.
 
 The next step is this skill's own, in place of `wrapping-up`'s Pick the next step:
 
 - Work remains: tell the user to run `/clear`, then `/implement <the same argument>`.
-- A ticket waits for the user: what they must do first, then the same two commands.
+- A ticket waits for the user: its brief and what they must do first, then the same two commands.
 - Every ticket of the spec is closed: say the spec is done and name its follow-up (a release, a PR, closing the spec) as the tracker or repo docs describe it.
