@@ -68,7 +68,7 @@ Iterate until the user approves the breakdown.
 
 Publish the approved tickets. **How** depends on the tracker `/setup-ace-skills` configured; the tickets are the same either way, only the shape of the blocking edges changes:
 
-- **Local files** → write one file per ticket under `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01` in dependency order (blockers first). Each file's "Blocked by" lists the numbers/titles it depends on, and its "Topic" line names its topics. Use the per-ticket file template below: one ticket per file, never a single combined file. Then check them (step 6).
+- **Local files** → write one file per ticket under `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01` in dependency order (blockers first). Each file's "Blocked by" lists the numbers it depends on, and its "Topic" line names its topics; the field lines keep the tracker doc's order (its `Ticket fields` section). Use the per-ticket file template below: one ticket per file, never a single combined file. Then check them (step 6).
 - **A real issue tracker (GitHub, Linear, …)** → publish one issue per ticket in dependency order (blockers first) so each ticket's blocking edges can reference real identifiers. Use the platform's native blocking relationship where it has one; otherwise set each ticket's "Blocked by" to the blocking issues. If the source was an existing issue, make each ticket its sub-issue (tracker doc's operation). Apply the `ready-for-agent` triage label unless instructed otherwise; the tickets are agent-grabbable by construction. Apply each ticket's `topic:<topic>` labels.
 
 Work the **frontier**: any ticket whose blockers are all done. For a purely linear chain that means top to bottom.
@@ -79,15 +79,17 @@ Do NOT close or modify any parent issue.
 
 # <NN>: <Ticket title>
 
-**What to build:** the end-to-end behaviour this ticket makes work, from the user's perspective, not a layer-by-layer implementation list.
+**Blocked by:** the numbers of the tickets that gate this one (`<folder>/NN` for a ticket in another folder), or "None (can start immediately)".
 
-**Blocked by:** the numbers/titles of the tickets that gate this one, or "None (can start immediately)".
+**Not before:** the date or event this ticket waits for besides tickets; omit the line when it waits for none.
 
-**Test interfaces:** which of the spec's test interfaces this ticket tests at, or "None" when it needs no test.
+**Status:** ready-for-agent
 
 **Topic:** the topics this ticket belongs to; omit the line when it belongs to none.
 
-**Status:** ready-for-agent
+**What to build:** the end-to-end behaviour this ticket makes work, from the user's perspective, not a layer-by-layer implementation list.
+
+**Test interfaces:** which of the spec's test interfaces this ticket tests at, or "None" when it needs no test.
 
 - [ ] Acceptance criterion 1
 - [ ] Acceptance criterion 2

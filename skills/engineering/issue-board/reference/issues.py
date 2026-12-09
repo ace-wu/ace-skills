@@ -5,18 +5,32 @@
 #   issues --all    also list each fully closed folder (last)
 #   issues --check  print each malformed ticket and exit 1; print nothing and exit 0 when none is (pre-commit)
 #   issues --topic <topic>  print the topic's scope from topic.md, then its open tickets grouped by folder
-# Conventions (docs/agents/issue-tracker.md): tickets are .scratch/<folder>/issues/<NN>-<slug>.md with a
-# "Status:" line and a "Blocked by:" line (bold or plain), blockers named by number or title.
-# A folder with a map.md is a wayfinder effort: no Status means open, then claimed, then resolved.
+# Conventions (docs/agents/issue-tracker.md): tickets are .scratch/<folder>/issues/<NN>-<slug>.md; field lines
+# read "**Name:** value" (plain "Name: value" is read too).
+# Every ticket has a "Status:" line. A folder with a map.md is a wayfinder effort: open, claimed, resolved.
 # Other folders use the triage labels from docs/agents/triage-labels.md plus "done".
+# Every ticket has a "Blocked by:" line: "None" (any text may follow), or comma-separated refs, each NN (a ticket
+# in the same folder), <folder>/NN (a ticket in another .scratch/<folder>/), or a ticket title in the same folder.
+# An optional "Not before:" line holds a YYYY-MM-DD date (not ready before that day) or an event's text (not ready
+# while the line is there; a person removes it once the event happened).
+# Closed: done, resolved, or the wontfix label. Ready now: a ready-for-agent/ready-for-human label (open in a
+# wayfinder folder), every blocker closed, and any Not before met.
+# --check also fails on: a blocker cycle (across folders too); a ref naming no folder or ticket; a Not before
+# starting with an invalid date; a .scratch/ path, cited in a git-tracked text file outside .scratch/, that names
+# nothing (.scratch/<folder>/issues/NN matches its NN-*.md); placeholders (<, *, {, ..., NN) are skipped.
 # A folder with a topic.md is a topic folder (never beside a spec.md): its own tickets belong to the topic,
 # and a ticket elsewhere joins with a "Topic: <topic>, <topic>" line naming topic folders.
+import datetime
 import re
+import subprocess
 import sys
 from pathlib import Path
 
 ROLES = ["needs-triage", "needs-info", "ready-for-agent", "ready-for-human", "wontfix"]
-CLEARS = {"done", "resolved"}  # a blocker in one of these no longer blocks
+DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+# .scratch/ paths that belong to other repos: a citing file (path prefix from the root) whose citations are not
+# checked, or a cited .scratch/ path prefix that is not looked for here.
+CITATION_EXCLUDES = []
 
 
 def find_root():
@@ -45,7 +59,7 @@ def bare_title(title):
 
 def load_group(folder, labels, errors):
     wayfinder = (folder / "map.md").is_file()
-    allowed = ["claimed", "resolved"] if wayfinder else [*labels.values(), "done"]
+    allowed = ["open", "claimed", "resolved"] if wayfinder else [*labels.values(), "done"]
     files = [f for f in (folder / "issues").iterdir() if re.match(r"\d+-.*\.md$", f.name)]
     issues = []
     for f in sorted(files, key=lambda f: (int(f.name.split("-")[0]), f.name)):
@@ -53,34 +67,102 @@ def load_group(folder, labels, errors):
         where = f".scratch/{folder.name}/issues/{f.name}"
         status = next(iter((field(text, "Status") or "").split()), None)
         blocked = field(text, "Blocked by")
-        if status is None and not wayfinder:
-            errors.append(f'{where}: no "Status: <label>" line')
-        elif status is not None and status not in allowed:
-            hint = "claimed, resolved, or no Status line" if wayfinder else ", ".join(allowed)
-            errors.append(f'{where}: unknown status "{status}" (use {hint})')
-        if blocked is None and not wayfinder:
-            errors.append(f'{where}: no "Blocked by: NN, NN | None" line')
-        refs = [] if not blocked or re.match(r"none\b", blocked, re.I) else [r.strip() for r in re.split(r"[,;]", blocked) if r.strip()]
+        if status is None:
+            errors.append(f'{where}: no "Status: <label>" line (use {", ".join(allowed)})')
+        elif status not in allowed:
+            errors.append(f'{where}: unknown status "{status}" (use {", ".join(allowed)})')
+        if not blocked:
+            errors.append(f'{where}: no "Blocked by: NN, <folder>/NN | None" line')
+        refs = [] if not blocked or re.match(r"none\b", blocked, re.I) else [r.strip() for r in blocked.split(",") if r.strip()]
+        later = field(text, "Not before") or None
+        after = None
+        if later and DATE.match(later):
+            try:
+                after = datetime.date.fromisoformat(DATE.match(later)[0])
+            except ValueError:
+                errors.append(f'{where}: "Not before: {later}" is not a valid YYYY-MM-DD date')
         heading = re.search(r"^# (.*)$", text, re.M)
         topics = [t.strip() for t in (field(text, "Topic") or "").split(",") if t.strip()]
-        issues.append({"num": int(f.name.split("-")[0]), "where": where, "status": status, "refs": refs,
-                       "topics": topics, "title": heading[1].strip() if heading else f.name})
+        issues.append({"num": int(f.name.split("-")[0]), "folder": folder.name, "where": where, "status": status,
+                       "refs": refs, "later": later, "after": after, "topics": topics,
+                       "title": heading[1].strip() if heading else f.name})
     # Two tickets with one number: a worktree took the next number from a stale base (renumber the newer one).
     seen = set()
     for it in issues:
         if it["num"] in seen:
             errors.append(f'{it["where"]}: number {it["num"]:02d} is taken twice in {folder.name}; renumber one')
         seen.add(it["num"])
-    for it in issues:
-        it["blockers"] = []
-        for ref in it["refs"]:
-            m = re.match(r"#?(\d+)\b", ref)
-            match = [o for o in issues if (o["num"] == int(m[1]) if m else bare_title(o["title"]) == ref.strip("`'\"").lower())]
-            if match:
-                it["blockers"].append(match[0])
-            else:
-                errors.append(f'{it["where"]}: blocked by "{ref}", but no ticket in {folder.name} matches it')
     return {"name": folder.name, "wayfinder": wayfinder, "issues": issues}
+
+
+def link_blockers(groups, errors):
+    by_name = {g["name"]: g["issues"] for g in groups}
+    for g in groups:
+        for it in g["issues"]:
+            it["blockers"] = []
+            for ref in it["refs"]:
+                m = re.fullmatch(r"([\w.-]+)/#?(\d+)", ref) or re.match(r"()#?(\d+)\b", ref)
+                folder = (m and m[1]) or g["name"]
+                if folder not in by_name:
+                    errors.append(f'{it["where"]}: blocked by "{ref}", but .scratch/{folder}/issues/ does not exist')
+                    continue
+                match = [o for o in by_name[folder]
+                         if (o["num"] == int(m[2]) if m else bare_title(o["title"]) == ref.strip("`'\"").lower())]
+                if match:
+                    it["blockers"].append(match[0])
+                else:
+                    errors.append(f'{it["where"]}: blocked by "{ref}", but no ticket in {folder} matches it')
+
+
+def short(it, folder):
+    return f'{it["num"]:02d}' if it["folder"] == folder else f'{it["folder"]}/{it["num"]:02d}'
+
+
+def check_cycles(groups, errors):
+    state, path = {}, []  # state: 1 while on the current path, 2 once fully explored
+
+    def visit(it):
+        state[it["where"]] = 1
+        path.append(it)
+        for b in it["blockers"]:
+            if state.get(b["where"]) == 1:
+                loop = path[path.index(b):] + [b]
+                errors.append(f'{b["where"]}: blockers form a cycle: ' + " -> ".join(f'{o["folder"]}/{o["num"]:02d}' for o in loop))
+            elif b["where"] not in state:
+                visit(b)
+        path.pop()
+        state[it["where"]] = 2
+
+    for g in groups:
+        for it in g["issues"]:
+            if it["where"] not in state:
+                visit(it)
+
+
+def check_citations(root, errors):
+    try:
+        out = subprocess.run(["git", "-C", str(root), "ls-files", "-z"], capture_output=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return  # not a git repo: nothing is tracked
+    for name in out.decode("utf-8", "replace").split("\0"):
+        if not name or name.startswith(".scratch/") or any(name.startswith(e) for e in CITATION_EXCLUDES):
+            continue
+        try:
+            lines = (root / name).read_text(encoding="utf-8").splitlines()
+        except (OSError, UnicodeDecodeError):
+            continue  # binary, or gone from the work tree
+        for n, line in enumerate(lines, 1):
+            for m in re.finditer(r"(?<![\w./~\\-])\.scratch/[^\s`'\"()\[\]|,;]*", line):
+                cited = m[0]
+                if any(p in cited for p in ("<", "*", "{", "...", "NN")):
+                    continue
+                cited = cited.split("#")[0].rstrip(".:!?")
+                if any(cited.startswith(e) for e in CITATION_EXCLUDES):
+                    continue
+                path = root / cited
+                num = re.fullmatch(r"(.*/issues)/(\d+)/?", cited)
+                if not path.exists() and not (num and any((root / num[1]).glob(f"{num[2]}-*.md"))):
+                    errors.append(f"{name}:{n}: cites {cited}, which does not exist")
 
 
 def main():
@@ -95,6 +177,9 @@ def main():
     errors = []
     folders = sorted(p for p in (root / ".scratch").iterdir() if (p / "issues").is_dir())
     groups = [load_group(p, labels, errors) for p in folders]
+    link_blockers(groups, errors)
+    check_cycles(groups, errors)
+    check_citations(root, errors)
     topic_dirs = {p.name: p for p in (root / ".scratch").iterdir() if (p / "topic.md").is_file()}
     for name, p in topic_dirs.items():
         if (p / "spec.md").is_file():
@@ -131,6 +216,7 @@ def main():
         return 0
     # Folders with open tickets first, fully closed ones last; alphabetical within each group.
     groups.sort(key=lambda g: not any(is_open(it) for it in g["issues"]))
+    today = datetime.date.today()
     ready, folded = [], 0
     for g in groups:
         open_issues = [it for it in g["issues"] if is_open(it)]
@@ -141,12 +227,16 @@ def main():
         word = "resolved" if g["wayfinder"] else "closed"
         print(f'{g["name"]}{kind}: {len(g["issues"]) - len(open_issues)}/{len(g["issues"])} {word}')
         for it in open_issues:
-            waiting = [f'{b["num"]:02d}' for b in it["blockers"] if b["status"] not in CLEARS]
+            waiting = [short(b, g["name"]) for b in it["blockers"] if b["status"] not in closed]
             note = f'  (waits on {", ".join(waiting)})' if waiting else ""
+            # A dated Not before holds until that day; an event's text holds while the line is there.
+            held = it["later"] is not None and (it["after"] is None or today < it["after"])
+            if held:
+                note += f'  (not before {it["later"]})'
             shown = it["status"] or "open"
             print(f'  {shown:<15} {it["title"]}{note}')
-            takeable = it["status"] is None if g["wayfinder"] else it["status"] in ready_labels
-            if takeable and not waiting:
+            takeable = it["status"] == "open" if g["wayfinder"] else it["status"] in ready_labels
+            if takeable and not waiting and not held:
                 ready.append(f'{shown:<15} {it["where"]}')
     if folded:
         print(f'{folded} folder{"s" if folded > 1 else ""} fully closed (--all to list them)')

@@ -11,7 +11,7 @@ Writes one stdlib-only script into your project that prints the local `.scratch/
 ## What you get
 
 - `python3 scripts/issues.py` (or the project's own runner and language) lists open tickets, blockers and the ready-now list.
-- `--check` prints each malformed ticket and exits non-zero, so it can sit in a pre-commit hook.
+- `--check` prints each malformed ticket and exits non-zero, so it can sit in a pre-commit hook: a missing or unknown status, a missing `Blocked by`, a blocker naming no ticket, blockers forming a cycle, a bad `Not before` date, a cited `.scratch/` path that no longer exists.
 - `--topic <topic>`, when the repo has topic folders, prints one topic's scope and its open tickets across every feature folder.
 - A `## Board` section in `docs/agents/issue-tracker.md` naming the command and what its output means.
 
@@ -21,4 +21,4 @@ The skill reads the tracker doc, the triage labels and every ticket file, and wo
 
 ## Tickets it understands
 
-Whatever the repo's tracker doc and tickets use. Where the repo states nothing: tickets are `.scratch/<folder>/issues/<NN>-<slug>.md` with a `**Status:**` line and a `**Blocked by:**` line (the plain form is read too); a folder with a `map.md` is a wayfinder effort; a folder with a `topic.md` is a topic folder, and a ticket elsewhere joins it with a `**Topic:**` line; other folders use the triage labels plus `done`.
+Whatever the repo's tracker doc and tickets use. Where the repo states nothing: tickets are `.scratch/<folder>/issues/<NN>-<slug>.md` with a `**Blocked by:**` line (blockers in the same folder or `<folder>/NN` in another), an optional `**Not before:**` line (a date or an event) and a `**Status:**` line (the plain form is read too); a folder with a `map.md` is a wayfinder effort; a folder with a `topic.md` is a topic folder, and a ticket elsewhere joins it with a `**Topic:**` line; other folders use the triage labels plus `done`.
