@@ -35,10 +35,10 @@ GitHub shares one number space across issues and PRs, so a bare `#42` may be eit
 A **topic** gathers issues from many features (e.g. every issue touching stories). It has no end, unlike a feature.
 
 - **Topic issue**: one open issue labelled `topic:<topic>` and titled `Topic: <topic>`, holding the topic's scope (what counts, what does not, decisions spanning features). It never lists member issues. Name the topic by the `GLOSSARY.md` term when the glossary has one.
-- **Membership**: the member issue carries the `topic:<topic>` label (`gh issue edit <n> --add-label topic:<topic>`); several topics, several labels.
-- **Query**: `gh issue list --label topic:<topic> --state open`.
+- **Membership**: the member issue carries the `topic:<topic>` label (`gh issue edit <n> --add-label topic:<topic>`); several topics, several labels. An issue keeps the label when it closes.
+- **Query**: `gh issue list --label topic:<topic> --state open`; `--state closed` or `--state all` for past ones.
 - **List topics**: `gh label list --search topic:`.
-- **Creating a topic**: only when the user asks. Writing or triaging tickets, when one subject spreads over two or more features, propose a topic to the user; never create one unasked. To create it: write the topic issue, list the open tickets that may belong for the user to confirm, then label each confirmed issue.
+- **Creating a topic**: only when the user asks. Writing or triaging tickets, when one subject spreads over two or more features, propose a topic to the user; never create one unasked. To create it: write the topic issue, list the open tickets that may belong for the user to confirm, and ask whether to backfill closed tickets too (listed the same way when yes). Write the answer into the scope as `Closed tickets: backfilled` or `Closed tickets: not backfilled (topic created YYYY-MM-DD)`, so a reader querying past tickets knows whether a missing one was never tagged. Then label each confirmed issue.
 
 ## When a skill says "publish to the issue tracker"
 

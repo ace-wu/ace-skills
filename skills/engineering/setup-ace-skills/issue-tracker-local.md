@@ -28,12 +28,12 @@ A ticket is **closed** when its status is `done`, `resolved` or the `wontfix` ro
 A **topic** gathers tickets from many feature folders (e.g. every ticket touching stories). It has no end, unlike a feature.
 
 - **Topic folder**: `.scratch/<topic>/topic.md` holds the topic's scope (what counts, what does not, decisions spanning features). It never lists member tickets. Name the folder by the `GLOSSARY.md` term when the glossary has one.
-- **Membership**: a ticket declares its topics with a `**Topic:** <topic>, <topic>` line (see Ticket fields), each value a topic folder's name. The ticket carries it, so a new ticket joins by its own line and no list goes stale.
+- **Membership**: a ticket declares its topics with a `**Topic:** <topic>, <topic>` line (see Ticket fields), each value a topic folder's name. The ticket carries it, so a new ticket joins by its own line and no list goes stale. A ticket keeps the line when it closes.
 - **Own tickets**: work spanning features lives in `.scratch/<topic>/issues/NN-<slug>.md` and belongs to the topic without a `**Topic:**` line.
 - **One kind per folder**: a folder holds `spec.md` or `topic.md`, never both.
-- **Query**: the board's `--topic <topic>` (see `## Board`); without a board, the folder's own tickets plus every ticket whose `**Topic:**` line names it.
+- **Query**: the board's `--topic <topic>` for open tickets, adding `--state closed` or `--state all` for past ones (see `## Board`); without a board, the folder's own tickets plus every ticket whose `**Topic:**` line names it.
 - **List topics**: the folders holding a `topic.md` (`ls .scratch/*/topic.md`).
-- **Creating a topic**: only when the user asks. Writing or triaging tickets, when one subject spreads over two or more features, propose a topic to the user; never create one unasked. To create it: write `.scratch/<topic>/topic.md`, list the open tickets that may belong for the user to confirm, then add the `**Topic:**` line to each confirmed ticket and run the board's `--check`.
+- **Creating a topic**: only when the user asks. Writing or triaging tickets, when one subject spreads over two or more features, propose a topic to the user; never create one unasked. To create it: write `.scratch/<topic>/topic.md`, list the open tickets that may belong for the user to confirm, and ask whether to backfill closed tickets too (listed the same way when yes). Write the answer into the scope as `Closed tickets: backfilled` or `Closed tickets: not backfilled (topic created YYYY-MM-DD)`, so a reader querying past tickets knows whether a missing one was never tagged. Then add the `**Topic:**` line to each confirmed ticket and run the board's `--check`.
 
 ## When a skill says "publish to the issue tracker"
 

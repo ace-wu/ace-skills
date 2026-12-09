@@ -13,6 +13,7 @@ Writes one stdlib-only script into your project that prints the local `.scratch/
 - `python3 scripts/issues.py` (or the project's own runner and language) lists open tickets, blockers and the ready-now list.
 - `--check` prints each malformed ticket and exits non-zero, so it can sit in a pre-commit hook: a missing or unknown status, a missing `Blocked by`, a blocker naming no ticket, blockers forming a cycle, a bad `Not before` date, a cited `.scratch/` path that no longer exists.
 - `--topic <topic>`, when the repo has topic folders, prints one topic's scope and its open tickets across every feature folder.
+- `--state open|closed|all`, as in `gh issue list`, picks which tickets the board or `--topic` lists (default `open`), so a topic's past tickets are one command away.
 - A `## Board` section in `docs/agents/issue-tracker.md` naming the command and what its output means.
 
 ## How it works
