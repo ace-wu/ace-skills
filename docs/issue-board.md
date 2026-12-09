@@ -21,4 +21,4 @@ The skill reads the tracker doc, the triage labels and every ticket file, and wo
 
 ## Tickets it understands
 
-Whatever the repo's tracker doc and tickets use. Where the repo states nothing: tickets are `.scratch/<folder>/issues/<NN>-<slug>.md` with a `Status:` line and a `Blocked by:` line, plain or bold; a folder with a `map.md` is a wayfinder effort; a folder with a `topic.md` is a topic folder, and a ticket elsewhere joins it with a `Topic:` line; other folders use the triage labels plus `done`.
+Whatever the repo's tracker doc and tickets use. Where the repo states nothing: tickets are `.scratch/<folder>/issues/<NN>-<slug>.md` with a `**Status:**` line and a `**Blocked by:**` line (the plain form is read too); a folder with a `map.md` is a wayfinder effort; a folder with a `topic.md` is a topic folder, and a ticket elsewhere joins it with a `**Topic:**` line; other folders use the triage labels plus `done`.

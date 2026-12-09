@@ -47,8 +47,8 @@ This skill writes one stdlib-only script into the project, fitted to that repo's
 The ace-skills tracker conventions, from upstream `mattpocock/skills`. Step 3 uses them only where the repo states nothing.
 
 - Tickets live at `.scratch/<folder>/issues/<NN>-<slug>.md`, starting with a `# NN: Title` heading.
-- `Status:` and `Blocked by:` lines start the line, either bold (`**Status:**`, the `/to-tickets` template) or plain (the tracker doc).
+- `**Status:**` and `**Blocked by:**` lines start the line; read the plain form (`Status:`, upstream's tracker template) too.
 - `Blocked by:` lists ticket numbers or titles, or `None (…)`.
 - **Triage folders**: statuses are the five triage roles (renamed by the project's `triage-labels.md` table) plus `done`. Ready means `ready-for-agent` / `ready-for-human` with every blocker `done`.
-- **Topic folders**: a folder with `topic.md` (never beside `spec.md`). Its own tickets belong to the topic; a ticket elsewhere joins with a `Topic:` line listing topic folder names, comma-separated.
+- **Topic folders**: a folder with `topic.md` (never beside `spec.md`). Its own tickets belong to the topic; a ticket elsewhere joins with a `**Topic:**` line listing topic folder names, comma-separated.
 - **Wayfinder efforts**: a folder with `map.md`. A ticket with no status is open, then `claimed`, then `resolved`; `Blocked by:` is optional. The frontier is open tickets whose blockers are all `resolved`.
