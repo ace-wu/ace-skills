@@ -49,7 +49,7 @@ The ace-skills tracker conventions, from upstream `mattpocock/skills`. Step 3 us
 
 - Tickets live at `.scratch/<folder>/issues/<NN>-<slug>.md`, starting with a `# NN: Title` heading.
 - Field lines start the line, after the heading, in this order: `**Blocked by:**`, `**Not before:**`, `**Status:**`, `**Type:**`, `**Topic:**`; read them in any order, and read the plain form (`Status:`, upstream's tracker template) too.
-- Every ticket has `Blocked by:` and `Status:`. `Blocked by:` lists ticket numbers (`NN` in the same folder, `<folder>/NN` in another), titles in the same folder, or `None (…)`.
+- Every ticket has `Blocked by:` and `Status:`. `Blocked by:` lists ticket numbers (`NN` in the same folder, `<folder>/NN` in another), titles in the same folder, or `None (…)`. A note in parentheses after a ref is prose: `02 (see 05, 07)` is blocked by 02 alone.
 - `Not before:` (optional) holds a `YYYY-MM-DD` date (not ready before that day) or an event in words (not ready while the line is there).
 - Closed means `done`, `resolved` or the `wontfix` role.
 - **Triage folders**: statuses are the five triage roles (renamed by the project's `triage-labels.md` table) plus `done`. Ready means `ready-for-agent` / `ready-for-human` with every blocker closed and `Not before` passed.

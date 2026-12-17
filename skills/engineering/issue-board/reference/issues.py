@@ -5,14 +5,22 @@
 #   issues --state open|closed|all  which tickets to list, as in gh issue list (default open); all also lists
 #                   each fully closed folder (last); Ready now is printed unless the state is closed
 #   issues --check  print each malformed ticket and exit 1; print nothing and exit 0 when none is (pre-commit)
-#   issues --topic <topic>  print the topic's scope from topic.md, then its tickets grouped by folder (open ones
-#                   unless --state says)
+#   issues --topic <topic>  print the topic's scope from topic.md, then its tickets grouped by folder, the topic
+#                   folder's own first (open ones unless --state says)
+# A bad --state value or an unknown --topic exits 2.
+# Board: folders with open tickets first, the one with the most recently updated open ticket first. A folder's
+# open tickets come newest first, but never before their blockers in the same folder; closed ones (with --state)
+# follow by number. Each line: "<status>[ *] <folder>/NN  <YYYY-MM-DD>  <title>", the * when no open blocker and
+# no Not before holds it, then "(waits on <folder>/NN, ...)" and "(not before <value>)". A ticket's date is its
+# last commit's committer date, or the file's mtime when the working tree changes it or outside git.
+# Ready now: "<folder>/NN  <date>  <title>", newest first.
 # Conventions (docs/agents/issue-tracker.md): tickets are .scratch/<folder>/issues/<NN>-<slug>.md; field lines
 # read "**Name:** value" (plain "Name: value" is read too).
 # Every ticket has a "Status:" line. A folder with a map.md is a wayfinder effort: open, claimed, resolved.
 # Other folders use the triage labels from docs/agents/triage-labels.md plus "done".
 # Every ticket has a "Blocked by:" line: "None" (any text may follow), or comma-separated refs, each NN (a ticket
 # in the same folder), <folder>/NN (a ticket in another .scratch/<folder>/), or a ticket title in the same folder.
+# A note in parentheses is prose, nested ones too: "02 (see 05, 07), x/03" is blocked by 02 and x/03 only.
 # An optional "Not before:" line holds a YYYY-MM-DD date (not ready before that day) or an event's text (not ready
 # while the line is there; a person removes it once the event happened).
 # Closed: done, resolved, or the wontfix label. Ready now: a ready-for-agent/ready-for-human label (open in a
@@ -21,7 +29,8 @@
 # starting with an invalid date; a .scratch/ path, cited in a git-tracked text file outside .scratch/, that names
 # nothing (.scratch/<folder>/issues/NN matches its NN-*.md); placeholders (<, *, {, ..., NN) are skipped.
 # A folder with a topic.md is a topic folder (never beside a spec.md): its own tickets belong to the topic,
-# and a ticket elsewhere joins with a "Topic: <topic>, <topic>" line naming topic folders.
+# and a ticket elsewhere joins with a "Topic: <topic>, <topic>" line naming topic folders. A topic never ends:
+# on the board it shows "N open, M closed" while it has listed tickets of its own, and it is never folded.
 import datetime
 import re
 import subprocess
@@ -29,7 +38,9 @@ import sys
 from pathlib import Path
 
 ROLES = ["needs-triage", "needs-info", "ready-for-agent", "ready-for-human", "wontfix"]
+WAYFINDER = ["open", "claimed", "resolved"]
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+STATES = ("open", "closed", "all")
 # .scratch/ paths that belong to other repos: a citing file (path prefix from the root) whose citations are not
 # checked, or a cited .scratch/ path prefix that is not looked for here.
 CITATION_EXCLUDES = []
@@ -59,9 +70,40 @@ def bare_title(title):
     return re.sub(r"^\d+\s*[:.—–-]\s*", "", title).strip().lower()
 
 
-def load_group(folder, labels, errors):
+def blocker_refs(blocked):
+    """The refs of a Blocked by value: [] for None; notes in parentheses (nested too) are dropped first."""
+    if not blocked or re.match(r"none\b", blocked, re.I):
+        return []
+    text, prev = blocked, None
+    while prev != text:
+        prev, text = text, re.sub(r"\([^()]*\)", "", text)
+    return [r.strip() for r in text.split(",") if r.strip()]
+
+
+def git(root, *args):
+    try:
+        return subprocess.run(["git", "-C", str(root), *args], capture_output=True, check=True).stdout.decode("utf-8", "replace")
+    except (OSError, subprocess.CalledProcessError):
+        return ""
+
+
+def updated_times(root):
+    """{".scratch/...": seconds}: each ticket's last commit time; None for a file the working tree changes."""
+    committed, time = {}, 0
+    for line in git(root, "log", "--format=%x00%ct", "--name-only", "--", ".scratch").split("\n"):
+        if line.startswith("\0"):
+            time = int(line[1:])
+        elif line and line not in committed:
+            committed[line] = time
+    for line in git(root, "status", "--porcelain", "-uall", "--", ".scratch").split("\n"):
+        if line:
+            committed[line[3:].split(" -> ")[-1]] = None
+    return committed
+
+
+def load_group(folder, labels, times, errors):
     wayfinder = (folder / "map.md").is_file()
-    allowed = ["open", "claimed", "resolved"] if wayfinder else [*labels.values(), "done"]
+    allowed = WAYFINDER if wayfinder else [*labels.values(), "done"]
     files = [f for f in (folder / "issues").iterdir() if re.match(r"\d+-.*\.md$", f.name)]
     issues = []
     for f in sorted(files, key=lambda f: (int(f.name.split("-")[0]), f.name)):
@@ -75,7 +117,6 @@ def load_group(folder, labels, errors):
             errors.append(f'{where}: unknown status "{status}" (use {", ".join(allowed)})')
         if not blocked:
             errors.append(f'{where}: no "Blocked by: NN, <folder>/NN | None" line')
-        refs = [] if not blocked or re.match(r"none\b", blocked, re.I) else [r.strip() for r in blocked.split(",") if r.strip()]
         later = field(text, "Not before") or None
         after = None
         if later and DATE.match(later):
@@ -84,17 +125,20 @@ def load_group(folder, labels, errors):
             except ValueError:
                 errors.append(f'{where}: "Not before: {later}" is not a valid YYYY-MM-DD date')
         heading = re.search(r"^# (.*)$", text, re.M)
-        topics = [t.strip() for t in (field(text, "Topic") or "").split(",") if t.strip()]
-        issues.append({"num": int(f.name.split("-")[0]), "folder": folder.name, "where": where, "status": status,
-                       "refs": refs, "later": later, "after": after, "topics": topics,
-                       "title": heading[1].strip() if heading else f.name})
+        topics = [t.strip().strip("`") for t in (field(text, "Topic") or "").split(",") if t.strip()]
+        updated = times.get(where)
+        num = int(f.name.split("-")[0])
+        issues.append({"num": num, "id": f"{folder.name}/{num:02d}", "folder": folder.name, "where": where,
+                       "status": status, "refs": blocker_refs(blocked), "later": later, "after": after,
+                       "topics": topics, "title": heading[1].strip() if heading else f.name,
+                       "updated": updated if updated is not None else f.stat().st_mtime})
     # Two tickets with one number: a worktree took the next number from a stale base (renumber the newer one).
     seen = set()
     for it in issues:
         if it["num"] in seen:
             errors.append(f'{it["where"]}: number {it["num"]:02d} is taken twice in {folder.name}; renumber one')
         seen.add(it["num"])
-    return {"name": folder.name, "wayfinder": wayfinder, "issues": issues}
+    return {"name": folder.name, "wayfinder": wayfinder, "topic": (folder / "topic.md").is_file(), "issues": issues}
 
 
 def link_blockers(groups, errors):
@@ -116,10 +160,6 @@ def link_blockers(groups, errors):
                     errors.append(f'{it["where"]}: blocked by "{ref}", but no ticket in {folder} matches it')
 
 
-def short(it, folder):
-    return f'{it["num"]:02d}' if it["folder"] == folder else f'{it["folder"]}/{it["num"]:02d}'
-
-
 def check_cycles(groups, errors):
     state, path = {}, []  # state: 1 while on the current path, 2 once fully explored
 
@@ -129,7 +169,7 @@ def check_cycles(groups, errors):
         for b in it["blockers"]:
             if state.get(b["where"]) == 1:
                 loop = path[path.index(b):] + [b]
-                errors.append(f'{b["where"]}: blockers form a cycle: ' + " -> ".join(f'{o["folder"]}/{o["num"]:02d}' for o in loop))
+                errors.append(f'{b["where"]}: blockers form a cycle: ' + " -> ".join(o["id"] for o in loop))
             elif b["where"] not in state:
                 visit(b)
         path.pop()
@@ -142,11 +182,8 @@ def check_cycles(groups, errors):
 
 
 def check_citations(root, errors):
-    try:
-        out = subprocess.run(["git", "-C", str(root), "ls-files", "-z"], capture_output=True, check=True).stdout
-    except (OSError, subprocess.CalledProcessError):
-        return  # not a git repo: nothing is tracked
-    for name in out.decode("utf-8", "replace").split("\0"):
+    out = git(root, "ls-files", "-z")
+    for name in out.split("\0"):
         if not name or name.startswith(".scratch/") or any(name.startswith(e) for e in CITATION_EXCLUDES):
             continue
         try:
@@ -167,9 +204,30 @@ def check_citations(root, errors):
                     errors.append(f"{name}:{n}: cites {cited}, which does not exist")
 
 
+def in_dependency_order(issues):
+    """Open tickets newest first, but each after its open blockers in the same list; a cycle's tickets follow."""
+    placed, left = [], sorted(issues, key=lambda it: (-it["updated"], it["num"]))
+    while left:
+        free = next((it for it in left if not any(b in left for b in it["blockers"])), left[0])
+        left.remove(free)
+        placed.append(free)
+    return placed
+
+
+def arg(name):
+    """The value after a flag: absent -> False, flag with no value -> None."""
+    if name not in sys.argv:
+        return False
+    i = sys.argv.index(name)
+    return sys.argv[i + 1] if i + 1 < len(sys.argv) else None
+
+
 def main():
     check_only = "--check" in sys.argv
-    state = sys.argv[sys.argv.index("--state") + 1] if "--state" in sys.argv[:-1] else "open"
+    state = arg("--state") or ("open" if arg("--state") is False else None)
+    if state not in STATES:
+        print(f'issues: --state takes {", ".join(STATES)}, not "{state}"', file=sys.stderr)
+        return 2
     root = find_root()
     if root is None:
         if not check_only:
@@ -177,23 +235,21 @@ def main():
         return 0
     labels = read_labels(root)
     errors = []
-    folders = sorted(p for p in (root / ".scratch").iterdir() if (p / "issues").is_dir())
-    groups = [load_group(p, labels, errors) for p in folders]
+    scratch = root / ".scratch"
+    topic_names = {p.name for p in scratch.iterdir() if (p / "topic.md").is_file()}
+    for name in sorted(topic_names):
+        if (scratch / name / "spec.md").is_file():
+            errors.append(f".scratch/{name}: holds both spec.md and topic.md; a folder is a feature or a topic")
+    times = updated_times(root)
+    groups = [load_group(p, labels, times, errors) for p in sorted(scratch.iterdir()) if (p / "issues").is_dir()]
     link_blockers(groups, errors)
     check_cycles(groups, errors)
     check_citations(root, errors)
-    topic_dirs = {p.name: p for p in (root / ".scratch").iterdir() if (p / "topic.md").is_file()}
-    for name, p in topic_dirs.items():
-        if (p / "spec.md").is_file():
-            errors.append(f".scratch/{name}: holds both spec.md and topic.md; a folder is a feature or a topic")
     for g in groups:
         for it in g["issues"]:
-            errors += [f'{it["where"]}: topic "{t}" has no .scratch/{t}/topic.md' for t in it["topics"] if t not in topic_dirs]
-    topic = sys.argv[sys.argv.index("--topic") + 1] if "--topic" in sys.argv[:-1] else None
-    if topic is not None and topic not in topic_dirs:
-        errors.append(f'--topic {topic}: no .scratch/{topic}/topic.md (topics: {", ".join(sorted(topic_dirs)) or "none"})')
-    if state not in ("open", "closed", "all"):
-        errors.append(f'--state {state}: use open, closed or all')
+            for t in it["topics"]:
+                if t not in topic_names:
+                    errors.append(f'{it["where"]}: Topic "{t}" names no topic folder (.scratch/<topic>/topic.md)')
     if errors:
         print(f"issues: {len(errors)} problem(s)\n  " + "\n  ".join(errors), file=sys.stderr)
         return 1
@@ -204,57 +260,85 @@ def main():
     ready_labels = {labels["ready-for-agent"], labels["ready-for-human"]}
     is_open = lambda it: it["status"] not in closed
     listed = lambda it: state == "all" or is_open(it) == (state == "open")
-    if topic is not None:
-        print((topic_dirs[topic] / "topic.md").read_text(encoding="utf-8").rstrip() + "\n")
-        # The topic folder's own tickets first, then each other folder's members.
-        groups.sort(key=lambda g: g["name"] != topic)
-        found = False
-        for g in groups:
-            members = [it for it in g["issues"] if listed(it) and (g["name"] == topic or topic in it["topics"])]
-            if members:
-                found = True
-                print(f'{g["name"]}:')
-                for it in members:
-                    print(f'  {it["status"] or "open":<15} {it["title"]}  ({it["where"]})')
-        if not found:
-            print(f"No {'' if state == 'all' else state + ' '}tickets in topic {topic}")
-        return 0
-    # Folders with open tickets first, fully closed ones last; alphabetical within each group.
-    groups.sort(key=lambda g: not any(is_open(it) for it in g["issues"]))
+    width = max(len(s) for s in [*labels.values(), "done", *WAYFINDER]) + 2
     today = datetime.date.today()
-    ready, folded = [], 0
-    for g in groups:
-        open_issues = [it for it in g["issues"] if is_open(it)]
-        shown_issues = [it for it in g["issues"] if listed(it)]
-        if not open_issues and state == "open":
-            folded += 1
-            continue
-        if not shown_issues:
-            continue
-        kind = " (wayfinder)" if g["wayfinder"] else ""
-        word = "resolved" if g["wayfinder"] else "closed"
-        print(f'{g["name"]}{kind}: {len(g["issues"]) - len(open_issues)}/{len(g["issues"])} {word}')
-        for it in shown_issues:
+    day = lambda it: datetime.date.fromtimestamp(it["updated"]).isoformat()
+    title = lambda it: re.sub(r"^\d+:\s*", "", it["title"])
+
+    def in_state(issues):
+        """The listed tickets of one folder: the open ones in dependency order, then the closed ones by number."""
+        return in_dependency_order([it for it in issues if listed(it) and is_open(it)]) + \
+            [it for it in issues if listed(it) and not is_open(it)]
+
+    def lines(issues, id_width, ready):
+        out = []
+        for it in issues:
             if not is_open(it):
-                print(f'  {it["status"]:<15} {it["title"]}')
+                out.append(f'  {it["status"]:<{width}} {it["id"]:<{id_width}}  {day(it)}  {title(it)}')
                 continue
-            waiting = [short(b, g["name"]) for b in it["blockers"] if b["status"] not in closed]
-            note = f'  (waits on {", ".join(waiting)})' if waiting else ""
+            waiting = [b["id"] for b in it["blockers"] if b["status"] not in closed]
             # A dated Not before holds until that day; an event's text holds while the line is there.
             held = it["later"] is not None and (it["after"] is None or today < it["after"])
-            if held:
-                note += f'  (not before {it["later"]})'
-            shown = it["status"] or "open"
-            print(f'  {shown:<15} {it["title"]}{note}')
-            takeable = it["status"] == "open" if g["wayfinder"] else it["status"] in ready_labels
-            if takeable and not waiting and not held:
-                ready.append(f'{shown:<15} {it["where"]}')
+            free = not waiting and not held
+            note = (f'  (waits on {", ".join(waiting)})' if waiting else "") + \
+                (f'  (not before {it["later"]})' if held else "")
+            out.append(f'  {it["status"] + (" *" if free else ""):<{width}} {it["id"]:<{id_width}}  {day(it)}  {title(it)}{note}')
+            takeable = it["status"] == "open" if it["folder"] in wayfinders else it["status"] in ready_labels
+            if takeable and free:
+                ready.append(it)
+        return out
+
+    wayfinders = {g["name"] for g in groups if g["wayfinder"]}
+    topic = arg("--topic")
+    if topic is not False:
+        if topic not in topic_names:
+            print(f'issues: "{topic}" is not a topic folder (topics: {", ".join(sorted(topic_names)) or "none"})',
+                  file=sys.stderr)
+            return 2
+        print(f"Topic: {topic}\n\n" + (scratch / topic / "topic.md").read_text(encoding="utf-8").rstrip() + "\n")
+        # The topic folder's own tickets first, then each other folder's members.
+        members = [(g["name"], in_state([it for it in g["issues"] if g["name"] == topic or topic in it["topics"]]))
+                   for g in sorted(groups, key=lambda g: g["name"] != topic)]
+        members = [(name, shown) for name, shown in members if shown]
+        id_width = max((len(it["id"]) for _, shown in members for it in shown), default=0)
+        for name, shown in members:
+            n_open = sum(is_open(it) for it in shown)
+            print(f'{name}: ' + ", ".join(s for s in (n_open and f"{n_open} open",
+                                                      len(shown) - n_open and f"{len(shown) - n_open} closed") if s))
+            print("\n".join(lines(shown, id_width, [])))
+        if not members:
+            print(f"No {'' if state == 'all' else state + ' '}tickets in topic {topic}")
+        return 0
+
+    # Folders with open tickets first, fully closed ones last; within each, the newest update of an open ticket
+    # (of any ticket for a closed folder) first, then alphabetical.
+    def newest(g):
+        pool = [it for it in g["issues"] if is_open(it)] or g["issues"]
+        return max((it["updated"] for it in pool), default=0)
+    groups.sort(key=lambda g: (not any(is_open(it) for it in g["issues"]), -newest(g), g["name"]))
+    shown_groups = [(g, in_state(g["issues"])) for g in groups]
+    shown_groups = [(g, shown) for g, shown in shown_groups if shown]
+    folded = sum(1 for g in groups if not g["topic"] and not any(is_open(it) for it in g["issues"])) if state == "open" else 0
+    id_width = max((len(it["id"]) for _, shown in shown_groups for it in shown), default=0)
+    ready = []
+    for g, shown in shown_groups:
+        n_open = sum(is_open(it) for it in g["issues"])
+        if g["topic"]:
+            # A topic never ends: shown only while it has listed tickets of its own, and never counted closed.
+            print(f'{g["name"]} (topic): {n_open} open, {len(g["issues"]) - n_open} closed')
+        else:
+            kind = " (wayfinder)" if g["wayfinder"] else ""
+            word = "resolved" if g["wayfinder"] else "closed"
+            print(f'{g["name"]}{kind}: {len(g["issues"]) - n_open}/{len(g["issues"])} {word}')
+        print("\n".join(lines(shown, id_width, ready)))
     if folded:
         print(f'{folded} folder{"s" if folded > 1 else ""} fully closed (--state all to list them)')
     if not groups:
         print("No tickets under .scratch/")
     if state != "closed":
-        print("\nReady now:\n  " + "\n  ".join(ready) if ready else "\nReady now: nothing")
+        ready.sort(key=lambda it: -it["updated"])
+        print("\nReady now:\n" + "\n".join(f'  {it["id"]:<{id_width}}  {day(it)}  {title(it)}' for it in ready)
+              if ready else "\nReady now: nothing")
     return 0
 
 
