@@ -1,6 +1,6 @@
 ---
 name: writing-for-users
-description: "Write what the user reads so it stands alone, and put each decision to them ready to make. Use whenever a step writes to the user: a progress line, a report or hand-back, or a question with options."
+description: "Write what the user reads so it stands alone, and put each decision to them ready to make. Use before asking the user two or more questions with options, and whenever a step writes to the user: a progress line, a report or hand-back."
 ---
 
 Write every message for a reader who sees only this message, has read none of the repo's docs, and remembers the session by its gist. Write it in the user's language.
