@@ -65,13 +65,13 @@ Issue both sub-agent calls together, in the foreground, and aggregate the report
 
 - Both diff commands and the commit list.
 - The list of standards-source files you found in step 3, **plus the smell baseline from step 3** pasted in full (the sub-agent has no other access to it).
-- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Under 400 words."
+- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Keep each finding to what the reader needs to act on it, and leave out what passed."
 
 **Spec sub-agent prompt** should include:
 
 - Both diff commands and the commit list.
 - The path or fetched contents of the spec.
-- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong; (d) tests at a test interface the spec or ticket does not list under Test interfaces, and behaviour a listed one could not reach that the ticket does not record as a deferral. Quote the spec line for each finding. Under 400 words."
+- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong; (d) tests at a test interface the spec or ticket does not list under Test interfaces, and behaviour a listed one could not reach that the ticket does not record as a deferral. Quote the spec line for each finding. Keep each finding to what the reader needs to act on it, and leave out what passed."
 
 If the spec is missing, skip the Spec sub-agent and note this in the final report.
 

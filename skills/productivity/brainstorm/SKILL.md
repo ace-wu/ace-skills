@@ -19,7 +19,7 @@ Done when the user agrees with your one- or two-sentence goal.
 
 Go for volume and range; quality comes later. Each turn, offer several ideas that run from a small tweak to a bold rewrite, at least one of which breaks a current rule (name the rule). End with one open question that pulls the user's thinking further. Moves to reach for: reframe the goal, invert it, push it to the extreme, drop a constraint, borrow from another domain, ask what the end user would love.
 
-Keep the talk loose here: short lists and plain questions. This step overrides the context-block option format in `AGENTS.md`. That format comes back in step 3. Defer judgement: put a cost or risk in a few words beside an idea, and keep the idea on the list.
+Keep the talk loose here: short lists and plain questions. This step overrides the full form of `writing-for-users`. That form comes back in step 3. Defer judgement: put a cost or risk in a few words beside an idea, and keep the idea on the list.
 
 Every few turns, show the running **idea list**, numbered, one line per idea, so no idea drops out.
 
@@ -27,7 +27,7 @@ Done when new ideas start to repeat old ones, or the user says enough.
 
 ## 3. Converge
 
-Group the idea list into a few named **directions**. Compare them in one table with a row per direction and these columns: what it gives toward the goal, cost, risk, rules it breaks. Then give your recommendation and why, and ask the user to pick one or two in the context-block format.
+Group the idea list into a few named **directions**. Compare them in one table with a row per direction and these columns: what it gives toward the goal, cost, risk, rules it breaks. Then give your recommendation and why, and ask the user to pick one or two in the full form of `writing-for-users` (call the Skill tool with it).
 
 Done when the user picks.
 

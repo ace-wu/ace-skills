@@ -75,7 +75,9 @@ Let them edit before writing.
 
 **Pick the file to edit:**
 
-- If `CLAUDE.md` exists, edit it.
+- If one of them already holds an `## Agent skills` block, edit that one.
+- Else if `CLAUDE.md` only imports `AGENTS.md` (`@AGENTS.md`), edit `AGENTS.md`.
+- Else if `CLAUDE.md` exists, edit it.
 - Else if `AGENTS.md` exists, edit it.
 - If neither exists, ask the user which one to create; don't pick for them.
 
