@@ -39,48 +39,30 @@ Codex reads the same `.claude-plugin/` manifests as Claude Code. To install from
 
 ## Skills
 
-31 skills in two groups. Those marked ⌨ run only when you type their name; the agent can also start the others by itself when they fit.
+The plugin installs 31 skills. Those marked ⌨ run only when you type their name; the agent can also start the others by itself when they fit.
 
-### Engineering (`skills/engineering/`)
-
-| Skill | What it does |
-|---|---|
-| `ask-ace` ⌨ | Points you to the skill or flow that fits your situation |
-| `code-review` | Reviews changes against the repo's coding standards and against the spec |
-| `codebase-design` | Gives a shared vocabulary for designing modules with small interfaces |
-| `diagnosing-bugs` | Finds the cause of a hard bug, starting from a command that reproduces it |
-| `domain-modeling` | Sharpens the project's terms (`GLOSSARY.md`) and records decisions (ADRs) |
-| `grill-with-docs` ⌨ | Interviews you about a plan, writing the glossary and ADRs along the way |
-| `implement` ⌨ | Builds a spec's tickets, one round per session ([guide](docs/implement.md)) |
-| `improve-codebase-architecture` ⌨ | Surveys the code for design improvements and reports the candidates |
-| `issue-board` | Writes a script that lists your local tickets and what is ready now ([guide](docs/issue-board.md)) |
-| `pr` | Writes a pull request body that is fast to review |
-| `prototype` | Builds a throwaway program to answer one design question |
-| `research` | Researches a question in primary sources and saves a cited note |
-| `retro` ⌨ | Looks back on a session for improvements to the agent's setup |
-| `setup-ace-skills` ⌨ | Configures a repo for these skills |
-| `tdd` | Builds test-first, one small slice at a time |
-| `to-spec` ⌨ | Turns the conversation into a spec |
-| `to-tickets` ⌨ | Splits a spec or plan into tickets that say what blocks them |
-| `triage` ⌨ | Sorts incoming issues and pull requests and prepares them for an agent |
-| `wayfinder` ⌨ | Maps an effort too big for one session as a set of decisions to settle |
-| `wizard` | Writes a script that walks you through steps only a human can do |
-
-### Productivity (`skills/productivity/`)
+### New or rebuilt in ace skills
 
 | Skill | What it does |
 |---|---|
 | `brainstorm` ⌨ | Explores a vague direction with you, then narrows it to one or two ([guide](docs/brainstorm.md)) |
 | `grilling` | Interviews you about any plan or idea until its open decisions are settled |
-| `handoff` ⌨ | Condenses the conversation into a document another agent can pick up |
+| `implement` ⌨ | Builds a spec's tickets, one round per session ([guide](docs/implement.md)) |
+| `issue-board` | Writes a script that lists your local tickets and what is ready now ([guide](docs/issue-board.md)) |
 | `refresh-records` ⌨ | Brings old tickets, docs and decisions up to date, deleting only what you confirm |
-| `teach` ⌨ | Teaches you a concept over several sessions |
-| `to-questionnaire` ⌨ | Writes a questionnaire for someone else who holds the answers you need |
-| `wait-what` ⌨ | Explains the last message again, more simply |
 | `weighing-user-ideas` | Makes the agent judge your ideas on evidence before agreeing |
 | `wrapping-up` | Ends a phase of work with every decision and leftover written to files |
-| `writing-for-agents` | Guides writing documents that agents read, such as skills and `AGENTS.md` |
 | `writing-for-users` | Makes the agent's messages and questions clear on their own |
+
+### From `mattpocock/skills`
+
+Some are adapted: [docs/upstreams.md](docs/upstreams.md) lists what differs. For what each one does, see [upstream's README](https://github.com/mattpocock/skills#readme) (there `ask-ace` is `ask-matt`, and `setup-ace-skills` is `setup-matt-pocock-skills`) or run `/ask-ace`.
+
+- **Find your way**: `ask-ace` ⌨, `setup-ace-skills` ⌨
+- **Plan**: `grill-with-docs` ⌨, `to-spec` ⌨, `to-tickets` ⌨, `wayfinder` ⌨, `prototype`, `research`, `to-questionnaire` ⌨
+- **Build and review**: `tdd`, `code-review`, `diagnosing-bugs`, `pr`, `wizard`
+- **Design and upkeep**: `codebase-design`, `domain-modeling`, `improve-codebase-architecture` ⌨, `triage` ⌨, `retro` ⌨
+- **Communicate and learn**: `handoff` ⌨, `wait-what` ⌨, `teach` ⌨, `writing-for-agents`
 
 `skills/trial/` holds skills still being tried out. The plugin does not install them, and they may change or disappear.
 
