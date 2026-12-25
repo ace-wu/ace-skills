@@ -10,7 +10,7 @@ You don't remember every skill, so ask.
 
 Before stating what a skill does or recommending a step be skipped, read that skill's SKILL.md: the summaries here are for orientation only.
 
-A **flow** is a path through the skills. Most paths run along one **main flow**, and two **on-ramps** merge onto it. Everything else is standalone, or a vocabulary layer that runs underneath.
+A **flow** is a path through the skills. Most paths run along one **main flow**, and the **on-ramps** merge onto it. Everything else is standalone, or a vocabulary layer that runs underneath.
 
 ## The main flow: idea → ship
 
@@ -47,6 +47,8 @@ If a session approaches it before `/to-tickets`, don't push on degraded; `/compa
 
 A starting situation that generates work, then merges onto the main flow.
 
+- **A hunch, not yet a plan** → **`/brainstorm`**. Reach for it when you are circling a direction and cannot say what to build. The agent adds ideas of its own, treats current rules as open to change, and narrows the field to one or two directions in a note. Take that note into **`/grill-with-docs`**.
+
 - **Bugs and requests piling up** → **`/triage`**. It moves issues through triage roles and produces agent-ready issues, which **`/implement`** later picks up as part of a spec.
 
   Triage is only for issues **you didn't create**: bug reports, incoming feature requests, anything that arrives raw. Tickets that `/to-tickets` produced are already agent-ready, so **don't triage them**.
@@ -63,6 +65,7 @@ Not feature work, just upkeep.
 
 - **`/improve-codebase-architecture`** runs whenever you have a spare moment to keep the codebase good for agents to operate in. It surfaces **deepening opportunities**; picking one _generates an idea_ you can take into the main flow at `/grill-with-docs`. It's the survey that finds the candidates; **`/codebase-design`** (below) is the bench you design the chosen one on.
 - **`/refresh-records`** when the records pile up (closed tickets, notes, docs, ADRs, the glossary) and grep keeps hitting stale text: the deep pass over whole folders, deleting only what you confirm. `/wrapping-up` does the light pass on each phase's files.
+- **`/issue-board`** when reading the local `.scratch/` tickets by hand gets slow, or the board disagrees with them: it writes or refits a script that lists open tickets, what blocks them and what is ready now. Local tracker only.
 
 ## Vocabulary underneath
 
@@ -95,6 +98,8 @@ Off the main flow entirely.
 - **`/wait-what`** is the corrective for a message that didn't land. Use it mid-conversation, inside any other skill, and the agent re-pitches what it just said with the context you were missing, in short plain sentences in your language, using the `GLOSSARY.md` vocabulary. It works after the fact; `/grill-with-docs` is the upfront cure, because a shared language agreed early is what stops the jargon arriving at all.
 - **`/teach`**: learn a concept over multiple sessions, using the current directory as a stateful workspace.
 - **`/writing-for-agents`** is the reference for writing documents agents consume: skills, AGENTS.md, pointed-at docs.
+- **`/writing-for-users`** is its counterpart for what *you* read: messages that stand alone and decisions ready to make. Model-invoked; type it when the agent's reports or questions are hard to follow.
+- **`/weighing-user-ideas`** has the agent judge your idea, hypothesis or pushback on its evidence before adopting it. Model-invoked; type it when you suspect the agent is just agreeing with you.
 
 ## Precondition
 
