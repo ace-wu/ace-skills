@@ -14,15 +14,32 @@ Interview the user relentlessly until you reach a shared understanding. Map this
 - the **intent** and its reasons: why this, why now;
 - any **draft** the user already has.
 
-What the docs leave out, ask as the opening round; detail questions wait until these four are known.
+What the docs leave out, ask in the alignment below; detail questions wait until these four are known.
 
-Then **decompose** the whole into its parts (e.g. the abilities inside a skill, the stages of a pipeline), mark which consumer uses which part, and confirm the facts about each part by looking them up. Open with a **design map**, top down:
+Then **decompose** the whole into its parts (e.g. the abilities inside a skill, the stages of a pipeline), mark which consumer uses which part, and confirm the facts about each part by looking them up. Draw a **design map**, top down:
 
 - **Goal**: what the plan is for, with the size of change and the intent.
 - **Shape**: the parts, how they relate, and who uses which.
 - **Decision tree**: every decision placed under the structure it is stated in, each node marked settled or open.
 
 A structure sits above every rule stated in its terms, and is settled first.
+
+## Alignment
+
+Before any proposal or design question, **align**: show the user what you understood and stop for their answer, even when the docs seem to settle everything. Understanding drawn from docs is still a guess about what the user wants. Take the user to have read none of the docs, and write in this order:
+
+1. **What is being grilled**, retold by content: what the ticket, spec or plan asks for, why it exists, what is already decided.
+2. **Its place in the whole**: the design map's goal and shape, with the part this session settles marked.
+3. **The goal** as you understand it, and one concrete scene of the finished result: who does what, and what they see.
+4. **Left out**: what you take to be outside this session.
+5. **Guesses**: everything above that rests on your inference, and any of the four still unknown, asked as a question.
+6. **What comes next**: the decisions the user will be asked for, by subject only.
+
+End by asking which item is unclear or wrong. An unclear item is explained again another way; a wrong one is corrected in the map and shown again. A small plan gets the same items in two or three lines.
+
+Done when the user confirms with no item left unclear or wrong. Only then write the proposal or ask the first round.
+
+After the alignment, a ticket or doc that enters a round for the first time is retold by content above the question that needs it.
 
 ## Whole proposal
 
